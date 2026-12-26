@@ -73,3 +73,11 @@ node tools/preview.mjs
 - 實機 PWA「加入主畫面」圖示名稱與離線啟動驗證。
 - Beta 轉正式版前需補跑 5 角色黑盒假人驗貨（Persona QA），並視回饋精雕其他 16 語系色名與細微視覺。
 - 尚未建倉與推送 GitHub Pages，線上 GoatCounter 入帳與 `webApps` 公開目錄待 GH 發布員單線處理。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T15:12:44.683Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/palette-extract（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/palette-extract/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs palette-extract --sync --queue` 投遞至 `webApps` 待合批收錄。
