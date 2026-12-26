@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Palette Studio — extract harmonious color palettes from photos or generate fresh sets offline with WCAG contrast checks and CSS export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Palette Studio">
+  <meta property="og:description" content="Extract harmonious color palettes from photos or generate fresh sets offline with WCAG contrast checks and CSS export.">
+  <title>Palette Studio</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./color.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="appTitle">Palette Studio</strong>
+        <small id="version" class="meta-text" dir="ltr"></small>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Palette controls">
+      <div class="toolbar-primary">
+        <button id="generate" class="btn-primary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span data-text="generate">Generate</span>
+          <kbd class="keycap" data-text="spaceHint">Space</kbd>
+        </button>
+        <button id="uploadBtn" class="btn-secondary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span data-text="uploadPhoto">Upload photo</span>
+        </button>
+        <input id="fileInput" type="file" accept="image/*" hidden>
+      </div>
+
+      <div class="toolbar-selects">
+        <label class="field-inline">
+          <span data-text="harmonyLabel">Harmony</span>
+          <select id="harmony">
+            <option value="auto" data-text="harmonyAuto">Auto</option>
+            <option value="analogous" data-text="harmonyAnalogous">Analogous</option>
+            <option value="complementary" data-text="harmonyComplementary">Complementary</option>
+            <option value="split" data-text="harmonySplit">Split-comp</option>
+            <option value="triadic" data-text="harmonyTriadic">Triadic</option>
+            <option value="mono" data-text="harmonyMono">Monochromatic</option>
+          </select>
+        </label>
+        <label class="field-inline">
+          <span data-text="countLabel">Colors</span>
+          <select id="colorCount">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label class="field-inline">
+          <span data-text="formatLabel">Format</span>
+          <select id="colorFormat">
+            <option value="hex">HEX</option>
+            <option value="rgb">RGB</option>
+            <option value="hsl">HSL</option>
+            <option value="oklch">OKLCH</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toolbar-utils">
+        <button id="undoBtn" class="icon-btn" type="button" aria-label="Undo" title="Undo" disabled>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="redoBtn" class="icon-btn" type="button" aria-label="Redo" title="Redo" disabled>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+        <button id="saveBtn" class="btn-ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span data-text="savePalette">Save</span>
+        </button>
+        <button id="shareBtn" class="btn-ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+          <span data-text="shareBtn">Share link</span>
+        </button>
+        <button id="exportBtn" class="btn-ghost btn-accent-outline" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17l4 4 4-4M12 12v9M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+          <span data-text="exportBtn">Export</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="palette-card" aria-label="Active palette">
+      <div id="paletteStage" class="palette-stage"></div>
+      <div id="ratioStrip" class="ratio-strip" hidden></div>
+    </section>
+
+    <section class="workspace-grid">
+      <article id="sourceCard" class="panel">
+        <div class="panel-head">
+          <h2 data-text="sourceTitle">Image Color Picker</h2>
+          <div class="panel-actions">
+            <button id="reextractBtn" class="btn-small" type="button" data-text="reextract">Re-extract</button>
+            <button id="togglePhotoBtn" class="btn-small" type="button" data-text="removePhoto">Hide photo</button>
+          </div>
+        </div>
+        <div class="preset-row">
+          <span class="sub-label" data-text="presetsLabel">Sample scenes</span>
+          <div id="presetList" class="preset-list"></div>
+        </div>
+        <div id="photoArea" class="photo-area">
+          <div id="dropZone" class="drop-zone">
+            <canvas id="sourceCanvas" width="640" height="360"></canvas>
+            <div id="pinLayer" class="pin-layer"></div>
+          </div>
+          <p class="hint-text" data-text="sourcePinHint">Drag pins or tap anywhere on the image to adjust the active swatch.</p>
+          <p class="hint-text subtle" data-text="sourceDropHint">Drop an image, paste (Ctrl+V), or click Upload. Processed 100% locally.</p>
+        </div>
+      </article>
+
+      <article id="contrastCard" class="panel">
+        <div class="panel-head">
+          <h2 data-text="contrastTitle">WCAG Contrast Check</h2>
+          <label class="field-inline compact">
+            <span data-text="cvdLabel">Vision simulation</span>
+            <select id="cvdMode">
+              <option value="none" data-text="cvdNone">Normal</option>
+              <option value="protanopia" data-text="cvdProtanopia">Protanopia</option>
+              <option value="deuteranopia" data-text="cvdDeuteranopia">Deuteranopia</option>
+              <option value="tritanopia" data-text="cvdTritanopia">Tritanopia</option>
+              <option value="grayscale" data-text="cvdGrayscale">Grayscale</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="contrast-controls">
+          <label class="field-inline">
+            <span data-text="fgLabel">Text</span>
+            <select id="fgSelect"></select>
+          </label>
+          <button id="swapBtn" class="icon-btn" type="button" aria-label="Swap" title="Swap">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </button>
+          <label class="field-inline">
+            <span data-text="bgLabel">Surface</span>
+            <select id="bgSelect"></select>
+          </label>
+        </div>
+
+        <div id="contrastPreview" class="contrast-preview">
+          <div class="preview-copy">
+            <h3 data-text="sampleHeading">Readable by design</h3>
+            <p data-text="sampleBody">Check legibility across light, dark, and accent pairs before shipping.</p>
+            <span id="previewBadge" class="preview-pill" data-text="sampleButton">Primary action</span>
+          </div>
+          <div class="preview-score">
+            <output id="contrastRatio" dir="ltr">1.00 : 1</output>
+            <span id="contrastSummary" class="grade-pill">AA</span>
+          </div>
+        </div>
+
+        <div id="wcagBadges" class="wcag-badges"></div>
+
+        <div class="matrix-wrap">
+          <span class="sub-label" data-text="matrixLabel">Pair matrix (tap any cell)</span>
+          <div id="contrastMatrix" class="contrast-matrix"></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="savedCard" class="panel saved-panel">
+      <div class="panel-head">
+        <h2 data-text="savedTitle">Saved Palettes</h2>
+        <div class="panel-actions">
+          <button id="backupExportBtn" class="btn-small" type="button" data-text="backupExport">Backup JSON</button>
+          <button id="backupImportBtn" class="btn-small" type="button" data-text="backupImport">Restore JSON</button>
+          <input id="backupInput" type="file" accept=".json,application/json" hidden>
+          <button id="resetPresetBtn" class="btn-small" type="button" data-text="reset">Reset</button>
+        </div>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+    </section>
+  </main>
+
+  <dialog id="exportDialog" aria-labelledby="exportTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="exportTitle" data-text="exportTitle">Export Palette</h2>
+      <button id="closeExport" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div id="exportTabs" class="export-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-fmt="css" role="tab" aria-selected="true">CSS</button>
+      <button type="button" class="tab-btn" data-fmt="tailwind" role="tab" aria-selected="false">Tailwind v4</button>
+      <button type="button" class="tab-btn" data-fmt="scss" role="tab" aria-selected="false">SCSS</button>
+      <button type="button" class="tab-btn" data-fmt="json" role="tab" aria-selected="false">JSON</button>
+      <button type="button" class="tab-btn" data-fmt="svg" role="tab" aria-selected="false">SVG</button>
+    </div>
+    <pre id="exportCode" class="export-code" dir="ltr"></pre>
+    <div class="export-actions">
+      <button id="copyExportBtn" class="btn-primary" type="button" data-text="copyCode">Copy code</button>
+      <button id="downloadSvgBtn" class="btn-secondary" type="button" data-text="downloadSvg">Download SVG</button>
+      <button id="downloadPngBtn" class="btn-secondary" type="button" data-text="downloadPng">Download PNG</button>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p data-text="helpFeatures"></p>
+    <p class="hint-text" data-text="privacyNote"></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="palette-extract.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=palette-extract&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
