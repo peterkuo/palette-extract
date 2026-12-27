@@ -81,3 +81,11 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/palette-extract/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs palette-extract --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 修繕紀錄（v002，2026-12-27）
+- 修復透明 `<input type="color">` 覆蓋色票微調鈕引發之 `OCC:5`（手機 3 處）：改用 `<label class="swatch-btn swatch-picker-label">` 原生綁定 visually-hidden `<input type="color">`，徹底消除雙層重疊。
+- 將 `#language` 語言選單移入 `#helpDialog` 頂端（R100/R127），修正手機端頂列折行至單行。
+- 補齊 R110 `#moreApps` 回主頁連結與全 18 語系 `viewMoreApps`（同步放行於 `tools/history.mjs` 與 `tools/verify.mjs`）。
+- 依 R168 將 `#helpDialog` 排於 `#exportDialog` 前方，補齊 `#toast:not(:popover-open) { display: none; }` 與 `t()` fallback（R095）。
+- 擴大 `.pin` 透明觸控熱區至 ≥44px（`::after inset: -7px`），手機 `.matrix-cell`／`.tab-btn` 提升至 `min-height: 44px`。
+- 驗收：`tools/prepare-preview.mjs`（v002＋`offline.html`）、`tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs palette-extract`（0 error / 0 warn）、`stability-smoke.mjs palette-extract`（8/8 gates PASS）。

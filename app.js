@@ -44,7 +44,7 @@ function currentLang() {
 
 function t(key) {
   const lang = currentLang();
-  return messages[lang]?.[key] ?? messages.en[key] ?? key;
+  return messages[lang]?.[key] ?? messages.en[key] ?? '';
 }
 
 function colorLabel(hex) {
@@ -538,17 +538,18 @@ function renderPalette() {
 
     const pickerWrap = document.createElement('span');
     pickerWrap.className = 'swatch-picker-wrap';
-    const pickerBtn = document.createElement('button');
-    pickerBtn.type = 'button';
-    pickerBtn.className = 'swatch-btn';
-    pickerBtn.setAttribute('aria-label', t('editColor'));
-    pickerBtn.title = t('editColor');
-    pickerBtn.append(makeSvg(ICONS.picker));
+    const pickerLabel = document.createElement('label');
+    pickerLabel.className = 'swatch-btn swatch-picker-label';
+    pickerLabel.setAttribute('aria-label', t('editColor'));
+    pickerLabel.title = t('editColor');
+    pickerLabel.onclick = e => e.stopPropagation();
+    pickerLabel.append(makeSvg(ICONS.picker));
     const colorInput = document.createElement('input');
     colorInput.type = 'color';
     colorInput.className = 'swatch-color-input';
     colorInput.value = swatch.hex.toLowerCase();
     colorInput.setAttribute('aria-label', t('editColor') + ' ' + (idx + 1));
+    colorInput.onclick = e => e.stopPropagation();
     let pushedForDrag = false;
     colorInput.oninput = () => {
       if (!pushedForDrag) { pushUndo(); pushedForDrag = true; }
@@ -570,7 +571,8 @@ function renderPalette() {
       persistState();
       renderAll();
     };
-    pickerWrap.append(pickerBtn, colorInput);
+    pickerLabel.append(colorInput);
+    pickerWrap.append(pickerLabel);
 
     const hexEdit = document.createElement('input');
     hexEdit.type = 'text';

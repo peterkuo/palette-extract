@@ -50,32 +50,36 @@ body {
 /* Header */
 .topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 10px;
 }
 
 .brand-group {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
   gap: 6px 10px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .brand-group strong {
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .meta-text {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .topbar-actions {
@@ -369,13 +373,26 @@ select {
   display: inline-flex;
 }
 
+.swatch-picker-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
 .swatch-color-input {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
   opacity: 0;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .swatch-hex-edit {
@@ -563,6 +580,12 @@ select {
   touch-action: none;
 }
 
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+}
 .pin:active { cursor: grabbing; }
 .pin.is-active {
   transform: translate(-50%, -50%) scale(1.16);
@@ -797,6 +820,25 @@ dialog::backdrop {
   background: #1f242155;
 }
 
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.help-lang-row label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.help-lang-row #language {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 14rem;
+}
 .dialog-head {
   display: flex;
   align-items: center;
@@ -970,6 +1012,7 @@ footer {
   opacity: 0;
   transition: opacity 0.16s ease;
 }
+#toast:not(:popover-open) { display: none; }
 #toast:popover-open,
 #toast.show { opacity: 1; }
 
@@ -984,6 +1027,10 @@ footer {
 }
 
 @media (max-width: 720px) {
+  .brand-group strong { font-size: 1rem; }
+  .meta-text { font-size: 0.72rem; }
+  .matrix-cell { min-height: 44px; min-width: 40px; }
+  .tab-btn { min-height: 44px; }
   .keycap { display: none; }
   .palette-stage {
     grid-template-columns: 1fr;

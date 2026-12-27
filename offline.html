@@ -64,32 +64,36 @@ body {
 /* Header */
 .topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 10px;
 }
 
 .brand-group {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
   gap: 6px 10px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .brand-group strong {
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .meta-text {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .topbar-actions {
@@ -383,13 +387,26 @@ select {
   display: inline-flex;
 }
 
+.swatch-picker-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
 .swatch-color-input {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
   opacity: 0;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .swatch-hex-edit {
@@ -577,6 +594,12 @@ select {
   touch-action: none;
 }
 
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+}
 .pin:active { cursor: grabbing; }
 .pin.is-active {
   transform: translate(-50%, -50%) scale(1.16);
@@ -811,6 +834,25 @@ dialog::backdrop {
   background: #1f242155;
 }
 
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.help-lang-row label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.help-lang-row #language {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 14rem;
+}
 .dialog-head {
   display: flex;
   align-items: center;
@@ -984,6 +1026,7 @@ footer {
   opacity: 0;
   transition: opacity 0.16s ease;
 }
+#toast:not(:popover-open) { display: none; }
 #toast:popover-open,
 #toast.show { opacity: 1; }
 
@@ -998,6 +1041,10 @@ footer {
 }
 
 @media (max-width: 720px) {
+  .brand-group strong { font-size: 1rem; }
+  .meta-text { font-size: 0.72rem; }
+  .matrix-cell { min-height: 44px; min-width: 40px; }
+  .tab-btn { min-height: 44px; }
   .keycap { display: none; }
   .palette-stage {
     grid-template-columns: 1fr;
@@ -1088,7 +1135,6 @@ footer {
         <small id="version" class="meta-text" dir="ltr"></small>
       </div>
       <div class="topbar-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -1255,37 +1301,22 @@ footer {
     </section>
   </main>
 
-  <dialog id="exportDialog" aria-labelledby="exportTitle">
-    <form method="dialog" class="dialog-head">
-      <h2 id="exportTitle" data-text="exportTitle">Export Palette</h2>
-      <button id="closeExport" class="icon-btn" aria-label="Close">×</button>
-    </form>
-    <div id="exportTabs" class="export-tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-fmt="css" role="tab" aria-selected="true">CSS</button>
-      <button type="button" class="tab-btn" data-fmt="tailwind" role="tab" aria-selected="false">Tailwind v4</button>
-      <button type="button" class="tab-btn" data-fmt="scss" role="tab" aria-selected="false">SCSS</button>
-      <button type="button" class="tab-btn" data-fmt="json" role="tab" aria-selected="false">JSON</button>
-      <button type="button" class="tab-btn" data-fmt="svg" role="tab" aria-selected="false">SVG</button>
-    </div>
-    <pre id="exportCode" class="export-code" dir="ltr"></pre>
-    <div class="export-actions">
-      <button id="copyExportBtn" class="btn-primary" type="button" data-text="copyCode">Copy code</button>
-      <button id="downloadSvgBtn" class="btn-secondary" type="button" data-text="downloadSvg">Download SVG</button>
-      <button id="downloadPngBtn" class="btn-secondary" type="button" data-text="downloadPng">Download PNG</button>
-    </div>
-  </dialog>
-
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+    <div class="help-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <p data-text="helpFeatures"></p>
     <p class="hint-text" data-text="privacyNote"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="viewMoreApps">View more apps by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=palette-extract&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1312,9 +1343,29 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
+  <dialog id="exportDialog" aria-labelledby="exportTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="exportTitle" data-text="exportTitle">Export Palette</h2>
+      <button id="closeExport" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div id="exportTabs" class="export-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-fmt="css" role="tab" aria-selected="true">CSS</button>
+      <button type="button" class="tab-btn" data-fmt="tailwind" role="tab" aria-selected="false">Tailwind v4</button>
+      <button type="button" class="tab-btn" data-fmt="scss" role="tab" aria-selected="false">SCSS</button>
+      <button type="button" class="tab-btn" data-fmt="json" role="tab" aria-selected="false">JSON</button>
+      <button type="button" class="tab-btn" data-fmt="svg" role="tab" aria-selected="false">SVG</button>
+    </div>
+    <pre id="exportCode" class="export-code" dir="ltr"></pre>
+    <div class="export-actions">
+      <button id="copyExportBtn" class="btn-primary" type="button" data-text="copyCode">Copy code</button>
+      <button id="downloadSvgBtn" class="btn-secondary" type="button" data-text="downloadSvg">Download SVG</button>
+      <button id="downloadPngBtn" class="btn-secondary" type="button" data-text="downloadPng">Download PNG</button>
+    </div>
+  </dialog>
+
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1346,6 +1397,7 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
+    "viewMoreApps": "View more apps by TaiOne ↗",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
@@ -1457,6 +1509,7 @@ const messages = {
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
     "feedback": "回報問題／建議／敲碗",
+    "viewMoreApps": "查看 TaiOne 的其他應用程式 ↗",
     "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
     "latest": "已是最新版。",
@@ -1568,6 +1621,7 @@ const messages = {
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
     "feedback": "反馈问题／建议／许愿",
+    "viewMoreApps": "查看 TaiOne 的其他应用 ↗",
     "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
     "latest": "已是最新版。",
@@ -1679,6 +1733,7 @@ const messages = {
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
     "feedback": "不具合報告・ご提案・リクエスト",
+    "viewMoreApps": "TaiOne の他のアプリを見る ↗",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
@@ -1790,6 +1845,7 @@ const messages = {
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
     "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "viewMoreApps": "TaiOne의 다른 앱 보기 ↗",
     "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
@@ -1901,6 +1957,7 @@ const messages = {
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
     "feedback": "Reportar problema / sugerencia / idea",
+    "viewMoreApps": "Ver más apps de TaiOne ↗",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
@@ -2012,6 +2069,7 @@ const messages = {
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
     "feedback": "Relatar problema / sugestão / ideia",
+    "viewMoreApps": "Ver mais apps de TaiOne ↗",
     "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
@@ -2123,6 +2181,7 @@ const messages = {
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
     "feedback": "Signaler un bug / suggestion / idée",
+    "viewMoreApps": "Plus d'apps TaiOne ↗",
     "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
     "latest": "La version est à jour.",
@@ -2234,6 +2293,7 @@ const messages = {
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
     "feedback": "Problem melden / Vorschlag / Wunsch",
+    "viewMoreApps": "Weitere Apps von TaiOne ↗",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
@@ -2345,6 +2405,7 @@ const messages = {
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
     "feedback": "Segnala problema / suggerimento / idea",
+    "viewMoreApps": "Altre app di TaiOne ↗",
     "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
@@ -2456,6 +2517,7 @@ const messages = {
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
     "feedback": "Сообщить о проблеме / идея / пожелание",
+    "viewMoreApps": "Другие приложения TaiOne ↗",
     "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
@@ -2567,6 +2629,7 @@ const messages = {
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
     "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "viewMoreApps": "TaiOne uygulamaları ↗",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
@@ -2678,6 +2741,7 @@ const messages = {
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "viewMoreApps": "المزيد من تطبيقات TaiOne ↗",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
@@ -2789,6 +2853,7 @@ const messages = {
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
     "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "viewMoreApps": "TaiOne के अन्य ऐप ↗",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
@@ -2900,6 +2965,7 @@ const messages = {
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
     "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "viewMoreApps": "TaiOne-এর আরও অ্যাপ ↗",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
@@ -3011,6 +3077,7 @@ const messages = {
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
     "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "viewMoreApps": "Aplikasi TaiOne lainnya ↗",
     "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
@@ -3122,6 +3189,7 @@ const messages = {
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
     "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "viewMoreApps": "Ứng dụng khác của TaiOne ↗",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
@@ -3233,6 +3301,7 @@ const messages = {
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
     "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "viewMoreApps": "แอปอื่นของ TaiOne ↗",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
@@ -4067,7 +4136,7 @@ function currentLang() {
 
 function t(key) {
   const lang = currentLang();
-  return messages[lang]?.[key] ?? messages.en[key] ?? key;
+  return messages[lang]?.[key] ?? messages.en[key] ?? '';
 }
 
 function colorLabel(hex) {
@@ -4561,17 +4630,18 @@ function renderPalette() {
 
     const pickerWrap = document.createElement('span');
     pickerWrap.className = 'swatch-picker-wrap';
-    const pickerBtn = document.createElement('button');
-    pickerBtn.type = 'button';
-    pickerBtn.className = 'swatch-btn';
-    pickerBtn.setAttribute('aria-label', t('editColor'));
-    pickerBtn.title = t('editColor');
-    pickerBtn.append(makeSvg(ICONS.picker));
+    const pickerLabel = document.createElement('label');
+    pickerLabel.className = 'swatch-btn swatch-picker-label';
+    pickerLabel.setAttribute('aria-label', t('editColor'));
+    pickerLabel.title = t('editColor');
+    pickerLabel.onclick = e => e.stopPropagation();
+    pickerLabel.append(makeSvg(ICONS.picker));
     const colorInput = document.createElement('input');
     colorInput.type = 'color';
     colorInput.className = 'swatch-color-input';
     colorInput.value = swatch.hex.toLowerCase();
     colorInput.setAttribute('aria-label', t('editColor') + ' ' + (idx + 1));
+    colorInput.onclick = e => e.stopPropagation();
     let pushedForDrag = false;
     colorInput.oninput = () => {
       if (!pushedForDrag) { pushUndo(); pushedForDrag = true; }
@@ -4593,7 +4663,8 @@ function renderPalette() {
       persistState();
       renderAll();
     };
-    pickerWrap.append(pickerBtn, colorInput);
+    pickerLabel.append(colorInput);
+    pickerWrap.append(pickerLabel);
 
     const hexEdit = document.createElement('input');
     hexEdit.type = 'text';

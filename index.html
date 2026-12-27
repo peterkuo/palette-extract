@@ -32,7 +32,6 @@
         <small id="version" class="meta-text" dir="ltr"></small>
       </div>
       <div class="topbar-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -199,31 +198,15 @@
     </section>
   </main>
 
-  <dialog id="exportDialog" aria-labelledby="exportTitle">
-    <form method="dialog" class="dialog-head">
-      <h2 id="exportTitle" data-text="exportTitle">Export Palette</h2>
-      <button id="closeExport" class="icon-btn" aria-label="Close">×</button>
-    </form>
-    <div id="exportTabs" class="export-tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-fmt="css" role="tab" aria-selected="true">CSS</button>
-      <button type="button" class="tab-btn" data-fmt="tailwind" role="tab" aria-selected="false">Tailwind v4</button>
-      <button type="button" class="tab-btn" data-fmt="scss" role="tab" aria-selected="false">SCSS</button>
-      <button type="button" class="tab-btn" data-fmt="json" role="tab" aria-selected="false">JSON</button>
-      <button type="button" class="tab-btn" data-fmt="svg" role="tab" aria-selected="false">SVG</button>
-    </div>
-    <pre id="exportCode" class="export-code" dir="ltr"></pre>
-    <div class="export-actions">
-      <button id="copyExportBtn" class="btn-primary" type="button" data-text="copyCode">Copy code</button>
-      <button id="downloadSvgBtn" class="btn-secondary" type="button" data-text="downloadSvg">Download SVG</button>
-      <button id="downloadPngBtn" class="btn-secondary" type="button" data-text="downloadPng">Download PNG</button>
-    </div>
-  </dialog>
-
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+    <div class="help-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <p data-text="helpFeatures"></p>
     <p class="hint-text" data-text="privacyNote"></p>
     <!-- web:install -->
@@ -250,10 +233,31 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="viewMoreApps">View more apps by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=palette-extract&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+  </dialog>
+
+  <dialog id="exportDialog" aria-labelledby="exportTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="exportTitle" data-text="exportTitle">Export Palette</h2>
+      <button id="closeExport" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div id="exportTabs" class="export-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-fmt="css" role="tab" aria-selected="true">CSS</button>
+      <button type="button" class="tab-btn" data-fmt="tailwind" role="tab" aria-selected="false">Tailwind v4</button>
+      <button type="button" class="tab-btn" data-fmt="scss" role="tab" aria-selected="false">SCSS</button>
+      <button type="button" class="tab-btn" data-fmt="json" role="tab" aria-selected="false">JSON</button>
+      <button type="button" class="tab-btn" data-fmt="svg" role="tab" aria-selected="false">SVG</button>
+    </div>
+    <pre id="exportCode" class="export-code" dir="ltr"></pre>
+    <div class="export-actions">
+      <button id="copyExportBtn" class="btn-primary" type="button" data-text="copyCode">Copy code</button>
+      <button id="downloadSvgBtn" class="btn-secondary" type="button" data-text="downloadSvg">Download SVG</button>
+      <button id="downloadPngBtn" class="btn-secondary" type="button" data-text="downloadPng">Download PNG</button>
+    </div>
   </dialog>
 
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
