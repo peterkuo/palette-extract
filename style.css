@@ -1111,3 +1111,9 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+/* Reserve a 44px touch area around compact controls. */
+.pin::after { inset: calc(50% - 22px); border-radius: 0; }
+.pin.is-active { transform: translate(-50%, -50%); }
+.pin-leader { position: absolute; height: 2px; transform-origin: left center; background: #fff; box-shadow: 0 0 2px #000; pointer-events: none; }
+.pin { z-index: 1; }

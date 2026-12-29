@@ -89,3 +89,7 @@ node tools/preview.mjs
 - 依 R168 將 `#helpDialog` 排於 `#exportDialog` 前方，補齊 `#toast:not(:popover-open) { display: none; }` 與 `t()` fallback（R095）。
 - 擴大 `.pin` 透明觸控熱區至 ≥44px（`::after inset: -7px`），手機 `.matrix-cell`／`.tab-btn` 提升至 `min-height: 44px`。
 - 驗收：`tools/prepare-preview.mjs`（v002＋`offline.html`）、`tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs palette-extract`（0 error / 0 warn）、`stability-smoke.mjs palette-extract`（8/8 gates PASS）。
+
+## v003 回歸檢查
+
+保留精簡外觀，檢查中心與四向邊緣是否命中同一按鈕。網頁與離線版都須可操作。

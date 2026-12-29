@@ -644,6 +644,41 @@ function renderPresets() {
   }
 }
 
+function placePins(){
+  const layer = el('pinLayer');
+  const width = layer.clientWidth, height = layer.clientHeight;
+  if (!width || !height || draggingPinIdx !== -1) return;
+  // Keep sampling coordinates intact. Only move the numbered handles.
+  const taken = [];
+  for (const pin of layer.querySelectorAll('.pin')) {
+    const color = state.colors[Number(pin.textContent) - 1];
+    const x = color.x * width, y = color.y * height;
+    let best = null;
+    const consider = (u, v) => {
+      const px = Math.max(24, Math.min(width - 24, u));
+      const py = Math.max(24, Math.min(height - 24, v));
+      if (taken.some(p => Math.abs(px - p.x) < 49 && Math.abs(py - p.y) < 49)) return;
+      const dist = Math.hypot(px - x, py - y);
+      if (!best || dist < best.dist) best = { x: px, y: py, dist };
+    };
+    consider(x, y);
+    if (!best) {
+      for (let v = 24; v <= height - 24; v += 8) {
+        for (let u = 24; u <= width - 24; u += 8) consider(u, v);
+      }
+    }
+    const p = best || { x, y };
+    taken.push(p);
+    pin.style.left = p.x + 'px';
+    pin.style.top = p.y + 'px';
+    const line = pin.previousElementSibling;
+    line.style.left = x + 'px';
+    line.style.top = y + 'px';
+    line.style.width = (best?.dist || 0) + 'px';
+    line.style.transform = 'rotate(' + Math.atan2(p.y - y, p.x - x) + 'rad)';
+  }
+}
+
 function renderPins() {
   const layer = el('pinLayer');
   layer.replaceChildren();
@@ -663,6 +698,7 @@ function renderPins() {
     pin.style.color = ColorLab.bestTextColor(swatch.hex);
     pin.textContent = String(idx + 1);
     pin.setAttribute('aria-label', t('colorPrefix') + ' ' + (idx + 1) + ' ' + swatch.hex);
+    let offsetX, offsetY;
     pin.onpointerdown = e => {
       e.preventDefault();
       e.stopPropagation();
@@ -670,11 +706,17 @@ function renderPins() {
       draggingPinIdx = idx;
       state.activeIdx = idx;
       pin.setPointerCapture?.(e.pointerId);
-      updatePinFromClient(e.clientX, e.clientY, idx);
+      const rect = layer.getBoundingClientRect();
+      offsetX = e.clientX - rect.left - swatch.x * rect.width;
+      offsetY = e.clientY - rect.top - swatch.y * rect.height;
     };
     pin.onpointermove = e => {
       if (draggingPinIdx !== idx) return;
-      updatePinFromClient(e.clientX, e.clientY, idx);
+      updatePinFromClient(e.clientX - offsetX, e.clientY - offsetY, idx);
+      pin.style.left = (swatch.x * 100) + '%';
+      pin.style.top = (swatch.y * 100) + '%';
+      pin.style.backgroundColor = swatch.hex;
+      pin.previousElementSibling.style.width = '0px';
     };
     pin.onpointerup = () => {
       if (draggingPinIdx === idx) {
@@ -683,10 +725,15 @@ function renderPins() {
         renderAll();
       }
     };
-    pin.onpointercancel = () => { draggingPinIdx = -1; };
-    layer.append(pin);
+    pin.onpointercancel = () => { draggingPinIdx = -1; renderAll(); };
+    const line = document.createElement('span');
+    line.className = 'pin-leader';
+    line.setAttribute('aria-hidden', 'true');
+    layer.append(line, pin);
   });
+  placePins();
 }
+new ResizeObserver(placePins).observe(el('pinLayer'));
 
 function updatePinFromClient(clientX, clientY, idx) {
   const rect = el('sourceCanvas').getBoundingClientRect();
@@ -700,7 +747,7 @@ function updatePinFromClient(clientX, clientY, idx) {
   state.colors[idx].hex = hex;
   renderPalette();
   renderContrast();
-  renderPins();
+  if (draggingPinIdx === -1) renderPins();
 }
 
 function renderContrast() {

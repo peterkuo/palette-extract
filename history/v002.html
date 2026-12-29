@@ -1,0 +1,5355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Palette Studio — extract harmonious color palettes from photos or generate fresh sets offline with WCAG contrast checks and CSS export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Palette Studio">
+  <meta property="og:description" content="Extract harmonious color palettes from photos or generate fresh sets offline with WCAG contrast checks and CSS export.">
+  <title>Palette Studio</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f4ee;
+  --surface: #fffef9;
+  --surface-soft: #efece3;
+  --ink: #1f2421;
+  --muted: #5a615c;
+  --accent: #22433b;
+  --accent-ink: #faf9f5;
+  --line: #e2ddd1;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(20px, 3.5svh, 40px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 16px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.shell {
+  width: min(100%, 1240px);
+  margin-inline: auto;
+  display: grid;
+  gap: 14px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.brand-group strong {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-text {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Controls & Buttons */
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button, select, #offline {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+select {
+  padding: 0 10px;
+  font-size: 0.92rem;
+  max-width: 100%;
+}
+
+#language {
+  min-width: 7.2rem;
+  max-width: 10.5rem;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1a342e;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: #cfc8b8;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+}
+
+.btn-accent-outline {
+  border-color: #22433b55;
+  color: var(--accent);
+}
+
+.btn-small {
+  min-height: var(--tap-min);
+  padding: 0 10px;
+  font-size: 0.85rem;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+.ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.keycap {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #ffffff24;
+  color: inherit;
+  border: 1px solid #ffffff30;
+}
+
+:focus-visible {
+  outline: 3px solid #22433b;
+  outline-offset: 2px;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.toolbar-primary,
+.toolbar-selects,
+.toolbar-utils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.field-inline > span {
+  white-space: nowrap;
+}
+
+.field-inline select {
+  color: var(--ink);
+  min-height: var(--tap-min);
+  font-size: 0.88rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Palette stage */
+.palette-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.palette-stage {
+  display: grid;
+  grid-template-columns: repeat(var(--swatch-count, 5), minmax(0, 1fr));
+  min-height: clamp(270px, 40vh, 390px);
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 10px 14px;
+  min-width: 0;
+  transition: background-color 0.2s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.swatch.is-active {
+  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, currentColor 52%, transparent);
+}
+
+.swatch-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.swatch-btn {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+}
+
+.swatch-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.swatch-btn.locked {
+  background: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.swatch-center {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  margin-block: 10px;
+  min-width: 0;
+}
+
+.swatch-index {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid color-mix(in srgb, currentColor 42%, transparent);
+}
+
+.swatch-code-btn {
+  min-height: var(--tap-min);
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(0.86rem, 1.35vw, 1.08rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.swatch-code-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.swatch-name {
+  font-size: 0.8rem;
+  opacity: 0.84;
+  overflow-wrap: anywhere;
+}
+
+.swatch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.swatch-picker-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.swatch-picker-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.swatch-color-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch-hex-edit {
+  width: 5.8rem;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 2px 4px;
+}
+
+.ratio-strip {
+  display: flex;
+  height: 12px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+
+.ratio-seg {
+  height: 100%;
+  transition: width 0.22s ease, background-color 0.2s ease;
+}
+
+/* Workspace panels */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sub-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.hint-text.subtle {
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+/* Presets & Image Picker */
+.preset-row {
+  display: grid;
+  gap: 6px;
+}
+
+.preset-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.preset-btn {
+  display: grid;
+  gap: 5px;
+  padding: 6px;
+  min-height: 44px;
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.preset-btn.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.preset-mini-bar {
+  display: flex;
+  height: 18px;
+  width: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.preset-mini-bar span {
+  flex: 1;
+}
+
+.preset-btn small {
+  font-size: 0.76rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.photo-area {
+  display: grid;
+  gap: 8px;
+}
+
+.drop-zone {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  touch-action: none;
+  user-select: none;
+}
+
+.drop-zone.dragover {
+  outline: 3px dashed var(--accent);
+  outline-offset: -4px;
+}
+
+#sourceCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+}
+
+.pin-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pin {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px #00000055, 0 0 0 1px #00000033;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  cursor: grab;
+  padding: 0;
+  min-width: 30px;
+  min-height: 30px;
+  touch-action: none;
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+}
+.pin:active { cursor: grabbing; }
+.pin.is-active {
+  transform: translate(-50%, -50%) scale(1.16);
+  box-shadow: 0 0 0 3px #1f2421, 0 3px 10px #00000066;
+}
+
+/* Contrast checker */
+.contrast-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.contrast-controls .field-inline {
+  flex: 1 1 8rem;
+}
+
+.contrast-controls select {
+  flex: 1;
+  min-width: 0;
+}
+
+.contrast-preview {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.preview-copy {
+  flex: 1 1 13rem;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.preview-copy h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.preview-copy p {
+  margin: 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.preview-pill {
+  justify-self: start;
+  display: inline-block;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.preview-score {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+#contrastRatio {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grade-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.wcag-badges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wcag-badge {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 7px 6px;
+  text-align: center;
+  display: grid;
+  gap: 2px;
+  background: var(--bg);
+}
+
+.wcag-badge.ok {
+  border-color: #2f6c5366;
+  background: #edf5f0;
+  color: #1f4e3b;
+}
+
+.wcag-badge.bad {
+  border-color: #a9443855;
+  background: #faf0ee;
+  color: #7a2c23;
+}
+
+.wcag-badge small {
+  font-size: 0.72rem;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+}
+
+.wcag-badge strong {
+  font-size: 0.82rem;
+}
+
+.matrix-wrap {
+  display: grid;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.contrast-matrix {
+  display: grid;
+  gap: 4px;
+}
+
+.matrix-cell {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1px solid #00000018;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.matrix-cell.diag {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.matrix-head {
+  width: 100%;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid #00000018;
+}
+
+/* Saved Palettes */
+.saved-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.saved-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.saved-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  background: var(--bg);
+  display: grid;
+  gap: 8px;
+}
+
+.saved-bar {
+  display: flex;
+  height: 34px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #00000014;
+}
+
+.saved-bar span {
+  flex: 1;
+}
+
+.saved-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.saved-item-foot strong {
+  font-size: 0.84rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.saved-item-btns {
+  display: flex;
+  gap: 4px;
+}
+
+/* Dialogs */
+dialog {
+  color: inherit;
+  width: min(94vw, 34rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 50px #00000028;
+}
+
+dialog::backdrop {
+  background: #1f242155;
+}
+
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.help-lang-row label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.help-lang-row #language {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 14rem;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+dialog h3 {
+  margin: 14px 0 4px;
+  font-size: 0.96rem;
+}
+
+dialog p {
+  margin: 6px 0 10px;
+  font-size: 0.92rem;
+}
+
+.export-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tab-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+  background: var(--bg);
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.export-code {
+  background: #1e2320;
+  color: #f3f1ea;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 0 0 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 260px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  text-decoration: none;
+  background: var(--surface-soft);
+  padding: 10px 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 14px;
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+}
+
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: var(--surface-soft);
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #00000038;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+#toast:not(:popover-open) { display: none; }
+#toast:popover-open,
+#toast.show { opacity: 1; }
+
+/* Responsive */
+@media (max-width: 920px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .preset-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .brand-group strong { font-size: 1rem; }
+  .meta-text { font-size: 0.72rem; }
+  .matrix-cell { min-height: 44px; min-width: 40px; }
+  .tab-btn { min-height: 44px; }
+  .keycap { display: none; }
+  .palette-stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .swatch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "center top"
+      "bottom bottom";
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    min-height: 92px;
+  }
+  .swatch-top { grid-area: top; justify-content: flex-end; }
+  .swatch-center {
+    grid-area: center;
+    justify-items: start;
+    text-align: start;
+    margin: 0;
+    gap: 2px;
+  }
+  .swatch-index { display: none; }
+  .swatch-meta { justify-content: flex-start; }
+  .swatch-bottom { grid-area: bottom; justify-content: flex-start; }
+  .swatch-btn { min-width: 44px; min-height: 44px; }
+  .swatch-hex-edit { min-height: 44px; width: 6.4rem; }
+  .wcag-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar { padding: 8px; gap: 8px; }
+  .toolbar-primary { width: 100%; }
+  .toolbar-primary > button { flex: 1 1 8rem; }
+  .toolbar-selects {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.72fr) minmax(0, 0.93fr);
+    width: 100%;
+    gap: 6px;
+  }
+  .toolbar-selects .field-inline {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .toolbar-selects .field-inline > span {
+    font-size: 0.76rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toolbar-selects .field-inline select {
+    width: 100%;
+    padding-inline: 8px;
+  }
+  .toolbar-utils {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+  }
+  .toolbar-utils .btn-ghost {
+    flex: 1 1 auto;
+    padding: 0 8px;
+    font-size: 0.8rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .toolbar-utils .btn-ghost .ico {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="appTitle">Palette Studio</strong>
+        <small id="version" class="meta-text" dir="ltr"></small>
+      </div>
+      <div class="topbar-actions">
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Palette controls">
+      <div class="toolbar-primary">
+        <button id="generate" class="btn-primary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span data-text="generate">Generate</span>
+          <kbd class="keycap" data-text="spaceHint">Space</kbd>
+        </button>
+        <button id="uploadBtn" class="btn-secondary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span data-text="uploadPhoto">Upload photo</span>
+        </button>
+        <input id="fileInput" type="file" accept="image/*" hidden>
+      </div>
+
+      <div class="toolbar-selects">
+        <label class="field-inline">
+          <span data-text="harmonyLabel">Harmony</span>
+          <select id="harmony">
+            <option value="auto" data-text="harmonyAuto">Auto</option>
+            <option value="analogous" data-text="harmonyAnalogous">Analogous</option>
+            <option value="complementary" data-text="harmonyComplementary">Complementary</option>
+            <option value="split" data-text="harmonySplit">Split-comp</option>
+            <option value="triadic" data-text="harmonyTriadic">Triadic</option>
+            <option value="mono" data-text="harmonyMono">Monochromatic</option>
+          </select>
+        </label>
+        <label class="field-inline">
+          <span data-text="countLabel">Colors</span>
+          <select id="colorCount">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label class="field-inline">
+          <span data-text="formatLabel">Format</span>
+          <select id="colorFormat">
+            <option value="hex">HEX</option>
+            <option value="rgb">RGB</option>
+            <option value="hsl">HSL</option>
+            <option value="oklch">OKLCH</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toolbar-utils">
+        <button id="undoBtn" class="icon-btn" type="button" aria-label="Undo" title="Undo" disabled>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="redoBtn" class="icon-btn" type="button" aria-label="Redo" title="Redo" disabled>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+        <button id="saveBtn" class="btn-ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span data-text="savePalette">Save</span>
+        </button>
+        <button id="shareBtn" class="btn-ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+          <span data-text="shareBtn">Share link</span>
+        </button>
+        <button id="exportBtn" class="btn-ghost btn-accent-outline" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17l4 4 4-4M12 12v9M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+          <span data-text="exportBtn">Export</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="palette-card" aria-label="Active palette">
+      <div id="paletteStage" class="palette-stage"></div>
+      <div id="ratioStrip" class="ratio-strip" hidden></div>
+    </section>
+
+    <section class="workspace-grid">
+      <article id="sourceCard" class="panel">
+        <div class="panel-head">
+          <h2 data-text="sourceTitle">Image Color Picker</h2>
+          <div class="panel-actions">
+            <button id="reextractBtn" class="btn-small" type="button" data-text="reextract">Re-extract</button>
+            <button id="togglePhotoBtn" class="btn-small" type="button" data-text="removePhoto">Hide photo</button>
+          </div>
+        </div>
+        <div class="preset-row">
+          <span class="sub-label" data-text="presetsLabel">Sample scenes</span>
+          <div id="presetList" class="preset-list"></div>
+        </div>
+        <div id="photoArea" class="photo-area">
+          <div id="dropZone" class="drop-zone">
+            <canvas id="sourceCanvas" width="640" height="360"></canvas>
+            <div id="pinLayer" class="pin-layer"></div>
+          </div>
+          <p class="hint-text" data-text="sourcePinHint">Drag pins or tap anywhere on the image to adjust the active swatch.</p>
+          <p class="hint-text subtle" data-text="sourceDropHint">Drop an image, paste (Ctrl+V), or click Upload. Processed 100% locally.</p>
+        </div>
+      </article>
+
+      <article id="contrastCard" class="panel">
+        <div class="panel-head">
+          <h2 data-text="contrastTitle">WCAG Contrast Check</h2>
+          <label class="field-inline compact">
+            <span data-text="cvdLabel">Vision simulation</span>
+            <select id="cvdMode">
+              <option value="none" data-text="cvdNone">Normal</option>
+              <option value="protanopia" data-text="cvdProtanopia">Protanopia</option>
+              <option value="deuteranopia" data-text="cvdDeuteranopia">Deuteranopia</option>
+              <option value="tritanopia" data-text="cvdTritanopia">Tritanopia</option>
+              <option value="grayscale" data-text="cvdGrayscale">Grayscale</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="contrast-controls">
+          <label class="field-inline">
+            <span data-text="fgLabel">Text</span>
+            <select id="fgSelect"></select>
+          </label>
+          <button id="swapBtn" class="icon-btn" type="button" aria-label="Swap" title="Swap">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </button>
+          <label class="field-inline">
+            <span data-text="bgLabel">Surface</span>
+            <select id="bgSelect"></select>
+          </label>
+        </div>
+
+        <div id="contrastPreview" class="contrast-preview">
+          <div class="preview-copy">
+            <h3 data-text="sampleHeading">Readable by design</h3>
+            <p data-text="sampleBody">Check legibility across light, dark, and accent pairs before shipping.</p>
+            <span id="previewBadge" class="preview-pill" data-text="sampleButton">Primary action</span>
+          </div>
+          <div class="preview-score">
+            <output id="contrastRatio" dir="ltr">1.00 : 1</output>
+            <span id="contrastSummary" class="grade-pill">AA</span>
+          </div>
+        </div>
+
+        <div id="wcagBadges" class="wcag-badges"></div>
+
+        <div class="matrix-wrap">
+          <span class="sub-label" data-text="matrixLabel">Pair matrix (tap any cell)</span>
+          <div id="contrastMatrix" class="contrast-matrix"></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="savedCard" class="panel saved-panel">
+      <div class="panel-head">
+        <h2 data-text="savedTitle">Saved Palettes</h2>
+        <div class="panel-actions">
+          <button id="backupExportBtn" class="btn-small" type="button" data-text="backupExport">Backup JSON</button>
+          <button id="backupImportBtn" class="btn-small" type="button" data-text="backupImport">Restore JSON</button>
+          <input id="backupInput" type="file" accept=".json,application/json" hidden>
+          <button id="resetPresetBtn" class="btn-small" type="button" data-text="reset">Reset</button>
+        </div>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+    </section>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div class="help-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <p data-text="helpFeatures"></p>
+    <p class="hint-text" data-text="privacyNote"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="viewMoreApps">View more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=palette-extract&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="exportDialog" aria-labelledby="exportTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="exportTitle" data-text="exportTitle">Export Palette</h2>
+      <button id="closeExport" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div id="exportTabs" class="export-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-fmt="css" role="tab" aria-selected="true">CSS</button>
+      <button type="button" class="tab-btn" data-fmt="tailwind" role="tab" aria-selected="false">Tailwind v4</button>
+      <button type="button" class="tab-btn" data-fmt="scss" role="tab" aria-selected="false">SCSS</button>
+      <button type="button" class="tab-btn" data-fmt="json" role="tab" aria-selected="false">JSON</button>
+      <button type="button" class="tab-btn" data-fmt="svg" role="tab" aria-selected="false">SVG</button>
+    </div>
+    <pre id="exportCode" class="export-code" dir="ltr"></pre>
+    <div class="export-actions">
+      <button id="copyExportBtn" class="btn-primary" type="button" data-text="copyCode">Copy code</button>
+      <button id="downloadSvgBtn" class="btn-secondary" type="button" data-text="downloadSvg">Download SVG</button>
+      <button id="downloadPngBtn" class="btn-secondary" type="button" data-text="downloadPng">Download PNG</button>
+    </div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Palette Studio",
+    "appSubtitle": "Extract harmonious color palettes from any photo or generate fresh sets offline.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "viewMoreApps": "View more apps by TaiOne ↗",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "generate": "Generate",
+    "spaceHint": "Space",
+    "uploadPhoto": "Upload photo",
+    "reextract": "Re-extract",
+    "harmonyLabel": "Harmony",
+    "harmonyAuto": "Auto",
+    "harmonyAnalogous": "Analogous",
+    "harmonyComplementary": "Complementary",
+    "harmonySplit": "Split-comp",
+    "harmonyTriadic": "Triadic",
+    "harmonyMono": "Monochromatic",
+    "countLabel": "Colors",
+    "undo": "Undo",
+    "redo": "Redo",
+    "savePalette": "Save",
+    "exportBtn": "Export",
+    "shareBtn": "Share link",
+    "formatLabel": "Format",
+    "lock": "Lock color",
+    "unlock": "Unlock color",
+    "copy": "Copy color",
+    "editColor": "Edit color",
+    "movePrev": "Move earlier",
+    "moveNext": "Move later",
+    "removeColor": "Remove color",
+    "addColor": "Add color",
+    "copied": "Copied",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "sourceTitle": "Image Color Picker",
+    "sourceDropHint": "Drop an image, paste (Ctrl+V), or click Upload. Processed 100% locally.",
+    "sourcePinHint": "Drag pins or tap anywhere on the image to adjust the active swatch.",
+    "presetsLabel": "Sample scenes",
+    "presetKyoto": "Kyoto Dawn",
+    "presetAmalfi": "Amalfi Coast",
+    "presetNordic": "Nordic Pine",
+    "presetTerracotta": "Terracotta Studio",
+    "contrastTitle": "WCAG Contrast Check",
+    "fgLabel": "Text",
+    "bgLabel": "Surface",
+    "swapColors": "Swap",
+    "sampleHeading": "Readable by design",
+    "sampleBody": "Check legibility across light, dark, and accent pairs before shipping.",
+    "sampleButton": "Primary action",
+    "aaNormal": "AA Text",
+    "aaLarge": "AA Large",
+    "aaaNormal": "AAA Text",
+    "aaaLarge": "AAA Large",
+    "pass": "Pass",
+    "fail": "Fail",
+    "matrixLabel": "Pair matrix (tap any cell)",
+    "cvdLabel": "Vision simulation",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopia",
+    "cvdDeuteranopia": "Deuteranopia",
+    "cvdTritanopia": "Tritanopia",
+    "cvdGrayscale": "Grayscale",
+    "savedTitle": "Saved Palettes",
+    "savedEmpty": "No saved palettes yet. Tap Save to keep a combination in this browser.",
+    "backupExport": "Backup JSON",
+    "backupImport": "Restore JSON",
+    "deleteSaved": "Delete",
+    "loadSaved": "Load",
+    "defaultPaletteName": "Palette",
+    "savedToast": "Palette saved locally.",
+    "deletedToast": "Saved palette removed.",
+    "importedToast": "Backup restored.",
+    "importFailed": "Could not read backup JSON.",
+    "exportTitle": "Export Palette",
+    "copyCode": "Copy code",
+    "downloadSvg": "Download SVG",
+    "downloadPng": "Download PNG",
+    "shareCopied": "Share link copied (no server upload).",
+    "imageFailed": "Could not read this image. Try PNG, JPG, or WebP.",
+    "helpFeatures": "Press Space to generate harmonious palettes, lock any swatch to anchor it, upload or paste a photo to extract up to 8 colors locally, and drag numbered pins to fine-tune. All color math and WCAG contrast checks run privately in your browser.",
+    "privacyNote": "Your photos and saved palettes never leave your device. Share links encode only hex colors inside the URL hash (#c=...).",
+    "colorPrefix": "Color",
+    "allLocked": "All colors are locked. Unlock one to regenerate.",
+    "reset": "Reset",
+    "removePhoto": "Hide photo"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "配色盤工坊",
+    "appSubtitle": "上傳照片自動萃取主色系，或按空白鍵即時生成和諧配色，完全離線零上傳。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "viewMoreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "generate": "隨機生成",
+    "spaceHint": "空白鍵",
+    "uploadPhoto": "上傳照片",
+    "reextract": "重新萃取",
+    "harmonyLabel": "和諧模式",
+    "harmonyAuto": "智慧調和",
+    "harmonyAnalogous": "類比色",
+    "harmonyComplementary": "互補色",
+    "harmonySplit": "分裂互補",
+    "harmonyTriadic": "三角配色",
+    "harmonyMono": "單色階",
+    "countLabel": "色數",
+    "undo": "復原",
+    "redo": "重做",
+    "savePalette": "收藏",
+    "exportBtn": "匯出",
+    "shareBtn": "分享連結",
+    "formatLabel": "格式",
+    "lock": "鎖定此色",
+    "unlock": "解除鎖定",
+    "copy": "複製色碼",
+    "editColor": "微調顏色",
+    "movePrev": "往前移",
+    "moveNext": "往後移",
+    "removeColor": "移除色票",
+    "addColor": "新增色票",
+    "copied": "已複製",
+    "copyFailed": "無法自動複製，請手動選取複製。",
+    "sourceTitle": "圖片取色",
+    "sourceDropHint": "拖放圖片、貼上剪貼簿（Ctrl+V）或點「上傳照片」，100% 本機處理。",
+    "sourcePinHint": "拖曳編號取色針，或直接點擊圖片任意位置微調目前選中色票。",
+    "presetsLabel": "預設範例",
+    "presetKyoto": "京都晨光",
+    "presetAmalfi": "阿瑪菲海岸",
+    "presetNordic": "北歐松林",
+    "presetTerracotta": "赤陶工坊",
+    "contrastTitle": "WCAG 對比度檢測",
+    "fgLabel": "文字色",
+    "bgLabel": "背景色",
+    "swapColors": "對調",
+    "sampleHeading": "清晰可讀的排版",
+    "sampleBody": "上線前即時確認深淺背景與強調色配對的可讀性。",
+    "sampleButton": "主要按鈕",
+    "aaNormal": "AA 內文",
+    "aaLarge": "AA 大字",
+    "aaaNormal": "AAA 內文",
+    "aaaLarge": "AAA 大字",
+    "pass": "通過",
+    "fail": "未過",
+    "matrixLabel": "配對矩陣（點任一格切換預覽）",
+    "cvdLabel": "色盲模擬",
+    "cvdNone": "正常視覺",
+    "cvdProtanopia": "紅盲模擬",
+    "cvdDeuteranopia": "綠盲模擬",
+    "cvdTritanopia": "藍盲模擬",
+    "cvdGrayscale": "灰階明度",
+    "savedTitle": "本機收藏盤",
+    "savedEmpty": "尚未收藏任何配色盤。點「收藏」即可保存在此瀏覽器。",
+    "backupExport": "備份 JSON",
+    "backupImport": "匯入備份",
+    "deleteSaved": "刪除",
+    "loadSaved": "套用",
+    "defaultPaletteName": "配色盤",
+    "savedToast": "已收藏至本機。",
+    "deletedToast": "已移除收藏。",
+    "importedToast": "已還原 JSON 備份。",
+    "importFailed": "無法讀取備份檔，請確認為有效的 JSON。",
+    "exportTitle": "匯出配色盤",
+    "copyCode": "複製程式碼",
+    "downloadSvg": "下載 SVG",
+    "downloadPng": "下載 PNG 色卡",
+    "shareCopied": "已複製分享連結（未上傳任何資料）。",
+    "imageFailed": "無法讀取此圖片，請試試 PNG、JPG 或 WebP。",
+    "helpFeatures": "按空白鍵即可生成和諧配色，鎖定喜歡的色票後再換色仍會以它為錨點；上傳、拖放或貼上照片可在本機萃取 3～8 個主色，並可拖曳取色針微調。內建 WCAG 對比檢測、色盲模擬與 CSS／Tailwind／JSON／SVG／PNG 匯出。",
+    "privacyNote": "你的照片與收藏盤全程留在本機，不會上傳至任何伺服器。分享連結只把色碼編進網址 #c=... 片段。",
+    "colorPrefix": "色票",
+    "allLocked": "目前所有色票都已鎖定，請先解除其中一個再重新生成。",
+    "reset": "重設範例",
+    "removePhoto": "收合圖片"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "配色盘工坊",
+    "appSubtitle": "上传照片自动提取主色，或按空格键生成和谐配色，完全离线零上传。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "viewMoreApps": "查看 TaiOne 的其他应用 ↗",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "generate": "随机生成",
+    "spaceHint": "空格",
+    "uploadPhoto": "上传照片",
+    "reextract": "重新提取",
+    "harmonyLabel": "和谐模式",
+    "harmonyAuto": "智能调和",
+    "harmonyAnalogous": "类似色",
+    "harmonyComplementary": "互补色",
+    "harmonySplit": "分裂互补",
+    "harmonyTriadic": "三角配色",
+    "harmonyMono": "单色阶",
+    "countLabel": "色数",
+    "undo": "撤销",
+    "redo": "重做",
+    "savePalette": "收藏",
+    "exportBtn": "导出",
+    "shareBtn": "分享链接",
+    "formatLabel": "格式",
+    "lock": "锁定此色",
+    "unlock": "解锁",
+    "copy": "复制色值",
+    "editColor": "微调颜色",
+    "movePrev": "前移",
+    "moveNext": "后移",
+    "removeColor": "删除色卡",
+    "addColor": "添加色卡",
+    "copied": "已复制",
+    "copyFailed": "复制失败，请手动选择复制。",
+    "sourceTitle": "图片取色",
+    "sourceDropHint": "拖放图片、粘贴（Ctrl+V）或上传照片，100% 本地处理。",
+    "sourcePinHint": "拖动取色针或点击图片任意位置调整当前色卡。",
+    "presetsLabel": "示例场景",
+    "presetKyoto": "京都晨光",
+    "presetAmalfi": "阿马尔菲海岸",
+    "presetNordic": "北欧松林",
+    "presetTerracotta": "赤陶工坊",
+    "contrastTitle": "WCAG 对比度检测",
+    "fgLabel": "文字色",
+    "bgLabel": "背景色",
+    "swapColors": "互换",
+    "sampleHeading": "清晰可读的排版",
+    "sampleBody": "实时检查文字与背景的可读性。",
+    "sampleButton": "主要按钮",
+    "aaNormal": "AA 正文",
+    "aaLarge": "AA 大字",
+    "aaaNormal": "AAA 正文",
+    "aaaLarge": "AAA 大字",
+    "pass": "通过",
+    "fail": "未过",
+    "matrixLabel": "配对矩阵（点击切换）",
+    "cvdLabel": "色盲模拟",
+    "cvdNone": "正常",
+    "cvdProtanopia": "红盲",
+    "cvdDeuteranopia": "绿盲",
+    "cvdTritanopia": "蓝盲",
+    "cvdGrayscale": "灰度",
+    "savedTitle": "本地收藏",
+    "savedEmpty": "暂无收藏。点击“收藏”保存配色。",
+    "backupExport": "备份 JSON",
+    "backupImport": "恢复备份",
+    "deleteSaved": "删除",
+    "loadSaved": "应用",
+    "defaultPaletteName": "配色",
+    "savedToast": "已保存到本地。",
+    "deletedToast": "已删除收藏。",
+    "importedToast": "已恢复备份。",
+    "importFailed": "无法读取备份 JSON。",
+    "exportTitle": "导出配色",
+    "copyCode": "复制代码",
+    "downloadSvg": "下载 SVG",
+    "downloadPng": "下载 PNG",
+    "shareCopied": "已复制分享链接。",
+    "imageFailed": "无法读取该图片。",
+    "helpFeatures": "按空格生成和谐配色，锁定色卡后重新生成会保留锚点，上传照片可在本地提取 3–8 种主色。",
+    "privacyNote": "照片与收藏全程留在本机，不上传任何服务器。",
+    "colorPrefix": "色卡",
+    "allLocked": "全部色卡已锁定，请先解锁一个。",
+    "reset": "重置",
+    "removePhoto": "隐藏图片"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "配色パレット工房",
+    "appSubtitle": "写真から主色を抽出し、スペースキーで調和のとれた配色をオフライン生成。",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "viewMoreApps": "TaiOne の他のアプリを見る ↗",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "generate": "生成",
+    "spaceHint": "Space",
+    "uploadPhoto": "写真を選択",
+    "reextract": "再抽出",
+    "harmonyLabel": "配色ルール",
+    "harmonyAuto": "おまかせ",
+    "harmonyAnalogous": "類似色",
+    "harmonyComplementary": "補色",
+    "harmonySplit": "分裂補色",
+    "harmonyTriadic": "トライアド",
+    "harmonyMono": "モノクローム",
+    "countLabel": "色数",
+    "undo": "戻す",
+    "redo": "やり直す",
+    "savePalette": "保存",
+    "exportBtn": "書き出し",
+    "shareBtn": "リンク共有",
+    "formatLabel": "形式",
+    "lock": "ロック",
+    "unlock": "ロック解除",
+    "copy": "コピー",
+    "editColor": "編集",
+    "movePrev": "前へ",
+    "moveNext": "後へ",
+    "removeColor": "削除",
+    "addColor": "色を追加",
+    "copied": "コピーしました",
+    "copyFailed": "コピーに失敗しました。",
+    "sourceTitle": "画像から抽出",
+    "sourceDropHint": "画像をドロップ、貼り付け(Ctrl+V)、またはアップロード。端末内で処理します。",
+    "sourcePinHint": "ピンを動かすか画像をクリックして選択中の色を調整できます。",
+    "presetsLabel": "サンプル",
+    "presetKyoto": "京都の朝",
+    "presetAmalfi": "アマルフィ海岸",
+    "presetNordic": "北欧の松林",
+    "presetTerracotta": "テラコッタ工房",
+    "contrastTitle": "WCAG コントラスト",
+    "fgLabel": "文字",
+    "bgLabel": "背景",
+    "swapColors": "入替",
+    "sampleHeading": "見やすいデザイン",
+    "sampleBody": "文字と背景の視認性をすぐに確認できます。",
+    "sampleButton": "主要ボタン",
+    "aaNormal": "AA 通常",
+    "aaLarge": "AA 大文字",
+    "aaaNormal": "AAA 通常",
+    "aaaLarge": "AAA 大文字",
+    "pass": "適合",
+    "fail": "不適合",
+    "matrixLabel": "組み合わせ一覧",
+    "cvdLabel": "色覚シミュレーション",
+    "cvdNone": "通常",
+    "cvdProtanopia": "1型色覚",
+    "cvdDeuteranopia": "2型色覚",
+    "cvdTritanopia": "3型色覚",
+    "cvdGrayscale": "グレースケール",
+    "savedTitle": "保存済みパレット",
+    "savedEmpty": "まだ保存されたパレットはありません。",
+    "backupExport": "JSON保存",
+    "backupImport": "JSON読込",
+    "deleteSaved": "削除",
+    "loadSaved": "適用",
+    "defaultPaletteName": "パレット",
+    "savedToast": "保存しました。",
+    "deletedToast": "削除しました。",
+    "importedToast": "復元しました。",
+    "importFailed": "JSONを読み込めません。",
+    "exportTitle": "パレット書き出し",
+    "copyCode": "コードをコピー",
+    "downloadSvg": "SVG保存",
+    "downloadPng": "PNG保存",
+    "shareCopied": "共有リンクをコピーしました。",
+    "imageFailed": "画像を読み込めませんでした。",
+    "helpFeatures": "スペースキーで配色を生成し、ロックした色を基準に調整できます。写真から3〜8色をローカルで抽出可能です。",
+    "privacyNote": "写真と保存データは端末内のみに保管されます。",
+    "colorPrefix": "色",
+    "allLocked": "すべてロックされています。",
+    "reset": "リセット",
+    "removePhoto": "画像を隠す"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "팔레트 스튜디오",
+    "appSubtitle": "사진에서 대표 색상을 추출하고 스페이스바로 조화로운 팔레트를 생성하세요.",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "viewMoreApps": "TaiOne의 다른 앱 보기 ↗",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "generate": "생성",
+    "spaceHint": "Space",
+    "uploadPhoto": "사진 업로드",
+    "reextract": "재추출",
+    "harmonyLabel": "조화 규칙",
+    "harmonyAuto": "자동",
+    "harmonyAnalogous": "유사색",
+    "harmonyComplementary": "보색",
+    "harmonySplit": "분할 보색",
+    "harmonyTriadic": "삼각",
+    "harmonyMono": "단색",
+    "countLabel": "색 수",
+    "undo": "실행취소",
+    "redo": "다시실행",
+    "savePalette": "저장",
+    "exportBtn": "내보내기",
+    "shareBtn": "링크 공유",
+    "formatLabel": "형식",
+    "lock": "잠금",
+    "unlock": "잠금 해제",
+    "copy": "복사",
+    "editColor": "색 편집",
+    "movePrev": "이전으로",
+    "moveNext": "다음으로",
+    "removeColor": "제거",
+    "addColor": "색 추가",
+    "copied": "복사됨",
+    "copyFailed": "복사 실패.",
+    "sourceTitle": "이미지 추출",
+    "sourceDropHint": "이미지를 놓거나 붙여넣기(Ctrl+V)하세요. 100% 기기에서 처리됩니다.",
+    "sourcePinHint": "핀을 드래그하거나 이미지를 탭해 선택된 색을 조정하세요.",
+    "presetsLabel": "샘플",
+    "presetKyoto": "교토 새벽",
+    "presetAmalfi": "아말피 해안",
+    "presetNordic": "북유럽 소나무",
+    "presetTerracotta": "테라코타 스튜디오",
+    "contrastTitle": "WCAG 대비 검사",
+    "fgLabel": "글자",
+    "bgLabel": "배경",
+    "swapColors": "바꾸기",
+    "sampleHeading": "읽기 쉬운 디자인",
+    "sampleBody": "배포 전 텍스트와 배경의 가독성을 확인하세요.",
+    "sampleButton": "주요 버튼",
+    "aaNormal": "AA 본문",
+    "aaLarge": "AA 큰글자",
+    "aaaNormal": "AAA 본문",
+    "aaaLarge": "AAA 큰글자",
+    "pass": "통과",
+    "fail": "미달",
+    "matrixLabel": "대비 매트릭스",
+    "cvdLabel": "색각 시뮬레이션",
+    "cvdNone": "일반",
+    "cvdProtanopia": "적색맹",
+    "cvdDeuteranopia": "녹색맹",
+    "cvdTritanopia": "청색맹",
+    "cvdGrayscale": "흑백",
+    "savedTitle": "저장된 팔레트",
+    "savedEmpty": "저장된 팔레트가 없습니다.",
+    "backupExport": "JSON 백업",
+    "backupImport": "JSON 복원",
+    "deleteSaved": "삭제",
+    "loadSaved": "불러오기",
+    "defaultPaletteName": "팔레트",
+    "savedToast": "저장되었습니다.",
+    "deletedToast": "삭제되었습니다.",
+    "importedToast": "복원되었습니다.",
+    "importFailed": "JSON 파일을 읽을 수 없습니다.",
+    "exportTitle": "팔레트 내보내기",
+    "copyCode": "코드 복사",
+    "downloadSvg": "SVG 다운로드",
+    "downloadPng": "PNG 다운로드",
+    "shareCopied": "공유 링크가 복사되었습니다.",
+    "imageFailed": "이미지를 읽을 수 없습니다.",
+    "helpFeatures": "스페이스바로 팔레트를 생성하고 사진에서 3~8개 색을 오프라인으로 추출하세요.",
+    "privacyNote": "사진과 팔레트는 기기에만 저장됩니다.",
+    "colorPrefix": "색상",
+    "allLocked": "모든 색상이 잠겨 있습니다.",
+    "reset": "초기화",
+    "removePhoto": "사진 숨기기"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Extractor de Paletas",
+    "appSubtitle": "Extrae paletas armónicas desde cualquier foto o genera combinaciones sin conexión.",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "viewMoreApps": "Ver más apps de TaiOne ↗",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "generate": "Generar",
+    "spaceHint": "Espacio",
+    "uploadPhoto": "Subir foto",
+    "reextract": "Reextraer",
+    "harmonyLabel": "Armonía",
+    "harmonyAuto": "Auto",
+    "harmonyAnalogous": "Análoga",
+    "harmonyComplementary": "Complementaria",
+    "harmonySplit": "Dividida",
+    "harmonyTriadic": "Triádica",
+    "harmonyMono": "Monocromática",
+    "countLabel": "Colores",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "savePalette": "Guardar",
+    "exportBtn": "Exportar",
+    "shareBtn": "Compartir",
+    "formatLabel": "Formato",
+    "lock": "Bloquear",
+    "unlock": "Desbloquear",
+    "copy": "Copiar",
+    "editColor": "Editar",
+    "movePrev": "Mover antes",
+    "moveNext": "Mover después",
+    "removeColor": "Quitar",
+    "addColor": "Añadir color",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar.",
+    "sourceTitle": "Selector de imagen",
+    "sourceDropHint": "Suelta o pega una imagen (Ctrl+V). Todo se procesa localmente.",
+    "sourcePinHint": "Arrastra los marcadores o toca la imagen para ajustar el color activo.",
+    "presetsLabel": "Ejemplos",
+    "presetKyoto": "Amanecer en Kioto",
+    "presetAmalfi": "Costa Amalfitana",
+    "presetNordic": "Pino nórdico",
+    "presetTerracotta": "Estudio terracota",
+    "contrastTitle": "Contraste WCAG",
+    "fgLabel": "Texto",
+    "bgLabel": "Fondo",
+    "swapColors": "Invertir",
+    "sampleHeading": "Lectura clara",
+    "sampleBody": "Comprueba la legibilidad antes de publicar.",
+    "sampleButton": "Acción principal",
+    "aaNormal": "AA Texto",
+    "aaLarge": "AA Grande",
+    "aaaNormal": "AAA Texto",
+    "aaaLarge": "AAA Grande",
+    "pass": "Bien",
+    "fail": "Bajo",
+    "matrixLabel": "Matriz de contraste",
+    "cvdLabel": "Simulación visual",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopía",
+    "cvdDeuteranopia": "Deuteranopía",
+    "cvdTritanopia": "Tritanopía",
+    "cvdGrayscale": "Escala de grises",
+    "savedTitle": "Paletas guardadas",
+    "savedEmpty": "Aún no hay paletas guardadas.",
+    "backupExport": "Respaldar JSON",
+    "backupImport": "Restaurar JSON",
+    "deleteSaved": "Borrar",
+    "loadSaved": "Usar",
+    "defaultPaletteName": "Paleta",
+    "savedToast": "Guardado localmente.",
+    "deletedToast": "Eliminado.",
+    "importedToast": "Respaldo restaurado.",
+    "importFailed": "JSON no válido.",
+    "exportTitle": "Exportar paleta",
+    "copyCode": "Copiar código",
+    "downloadSvg": "Descargar SVG",
+    "downloadPng": "Descargar PNG",
+    "shareCopied": "Enlace copiado.",
+    "imageFailed": "No se pudo leer la imagen.",
+    "helpFeatures": "Pulsa Espacio para generar paletas, bloquea colores y extrae hasta 8 colores de tus fotos sin subir nada.",
+    "privacyNote": "Tus fotos y paletas nunca salen de tu dispositivo.",
+    "colorPrefix": "Color",
+    "allLocked": "Todos los colores están bloqueados.",
+    "reset": "Restablecer",
+    "removePhoto": "Ocultar foto"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Estúdio de Paletas",
+    "appSubtitle": "Extraia paletas harmônicas de qualquer foto ou gere combinações offline.",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "viewMoreApps": "Ver mais apps de TaiOne ↗",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "generate": "Gerar",
+    "spaceHint": "Espaço",
+    "uploadPhoto": "Enviar foto",
+    "reextract": "Reextrair",
+    "harmonyLabel": "Harmonia",
+    "harmonyAuto": "Auto",
+    "harmonyAnalogous": "Análoga",
+    "harmonyComplementary": "Complementar",
+    "harmonySplit": "Dividida",
+    "harmonyTriadic": "Triádica",
+    "harmonyMono": "Monocromática",
+    "countLabel": "Cores",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "savePalette": "Salvar",
+    "exportBtn": "Exportar",
+    "shareBtn": "Compartilhar",
+    "formatLabel": "Formato",
+    "lock": "Bloquear",
+    "unlock": "Desbloquear",
+    "copy": "Copiar",
+    "editColor": "Editar",
+    "movePrev": "Mover antes",
+    "moveNext": "Mover depois",
+    "removeColor": "Remover",
+    "addColor": "Adicionar cor",
+    "copied": "Copiado",
+    "copyFailed": "Falha ao copiar.",
+    "sourceTitle": "Seletor de imagem",
+    "sourceDropHint": "Solte ou cole uma imagem (Ctrl+V). Tudo local.",
+    "sourcePinHint": "Arraste os pinos ou toque na imagem para ajustar a cor ativa.",
+    "presetsLabel": "Exemplos",
+    "presetKyoto": "Alvorada em Kyoto",
+    "presetAmalfi": "Costa Amalfitana",
+    "presetNordic": "Pinho nórdico",
+    "presetTerracotta": "Estúdio terracota",
+    "contrastTitle": "Contraste WCAG",
+    "fgLabel": "Texto",
+    "bgLabel": "Fundo",
+    "swapColors": "Trocar",
+    "sampleHeading": "Leitura clara",
+    "sampleBody": "Verifique a legibilidade entre pares de cores.",
+    "sampleButton": "Ação principal",
+    "aaNormal": "AA Texto",
+    "aaLarge": "AA Grande",
+    "aaaNormal": "AAA Texto",
+    "aaaLarge": "AAA Grande",
+    "pass": "Ok",
+    "fail": "Baixo",
+    "matrixLabel": "Matriz de contraste",
+    "cvdLabel": "Simulação visual",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopia",
+    "cvdDeuteranopia": "Deuteranopia",
+    "cvdTritanopia": "Tritanopia",
+    "cvdGrayscale": "Cinza",
+    "savedTitle": "Paletas salvas",
+    "savedEmpty": "Nenhuma paleta salva ainda.",
+    "backupExport": "Backup JSON",
+    "backupImport": "Restaurar JSON",
+    "deleteSaved": "Excluir",
+    "loadSaved": "Aplicar",
+    "defaultPaletteName": "Paleta",
+    "savedToast": "Salvo localmente.",
+    "deletedToast": "Removido.",
+    "importedToast": "Backup restaurado.",
+    "importFailed": "JSON inválido.",
+    "exportTitle": "Exportar paleta",
+    "copyCode": "Copiar código",
+    "downloadSvg": "Baixar SVG",
+    "downloadPng": "Baixar PNG",
+    "shareCopied": "Link copiado.",
+    "imageFailed": "Não foi possível ler a imagem.",
+    "helpFeatures": "Pressione Espaço para gerar paletas, bloqueie cores e extraia até 8 cores localmente.",
+    "privacyNote": "Fotos e paletas ficam apenas no seu dispositivo.",
+    "colorPrefix": "Cor",
+    "allLocked": "Todas as cores estão bloqueadas.",
+    "reset": "Redefinir",
+    "removePhoto": "Ocultar foto"
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Studio de Palettes",
+    "appSubtitle": "Extrayez des palettes harmonieuses de vos photos ou générez-les hors ligne.",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "viewMoreApps": "Plus d'apps TaiOne ↗",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "generate": "Générer",
+    "spaceHint": "Espace",
+    "uploadPhoto": "Importer",
+    "reextract": "Réextraire",
+    "harmonyLabel": "Harmonie",
+    "harmonyAuto": "Auto",
+    "harmonyAnalogous": "Analogue",
+    "harmonyComplementary": "Complémentaire",
+    "harmonySplit": "Divisée",
+    "harmonyTriadic": "Triadique",
+    "harmonyMono": "Monochrome",
+    "countLabel": "Couleurs",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "savePalette": "Sauver",
+    "exportBtn": "Exporter",
+    "shareBtn": "Lien",
+    "formatLabel": "Format",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "copy": "Copier",
+    "editColor": "Modifier",
+    "movePrev": "Précédent",
+    "moveNext": "Suivant",
+    "removeColor": "Supprimer",
+    "addColor": "Ajouter",
+    "copied": "Copié",
+    "copyFailed": "Échec de copie.",
+    "sourceTitle": "Pipette d’image",
+    "sourceDropHint": "Déposez ou collez une image (Ctrl+V). Traitement local.",
+    "sourcePinHint": "Déplacez les repères ou touchez l’image pour ajuster la couleur active.",
+    "presetsLabel": "Exemples",
+    "presetKyoto": "Aube à Kyoto",
+    "presetAmalfi": "Côte amalfitaine",
+    "presetNordic": "Pin nordique",
+    "presetTerracotta": "Atelier terracotta",
+    "contrastTitle": "Contraste WCAG",
+    "fgLabel": "Texte",
+    "bgLabel": "Fond",
+    "swapColors": "Inverser",
+    "sampleHeading": "Clarté visuelle",
+    "sampleBody": "Vérifiez la lisibilité entre vos couleurs.",
+    "sampleButton": "Action principale",
+    "aaNormal": "AA Texte",
+    "aaLarge": "AA Grand",
+    "aaaNormal": "AAA Texte",
+    "aaaLarge": "AAA Grand",
+    "pass": "OK",
+    "fail": "Faible",
+    "matrixLabel": "Matrice de contraste",
+    "cvdLabel": "Simulation",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopie",
+    "cvdDeuteranopia": "Deutéranopie",
+    "cvdTritanopia": "Tritanopie",
+    "cvdGrayscale": "Gris",
+    "savedTitle": "Palettes enregistrées",
+    "savedEmpty": "Aucune palette enregistrée.",
+    "backupExport": "Export JSON",
+    "backupImport": "Import JSON",
+    "deleteSaved": "Supprimer",
+    "loadSaved": "Charger",
+    "defaultPaletteName": "Palette",
+    "savedToast": "Enregistrée localement.",
+    "deletedToast": "Supprimée.",
+    "importedToast": "Sauvegarde restaurée.",
+    "importFailed": "JSON invalide.",
+    "exportTitle": "Exporter la palette",
+    "copyCode": "Copier le code",
+    "downloadSvg": "SVG",
+    "downloadPng": "PNG",
+    "shareCopied": "Lien copié.",
+    "imageFailed": "Image illisible.",
+    "helpFeatures": "Appuyez sur Espace pour générer, verrouillez vos couleurs et extrayez 3 à 8 couleurs localement.",
+    "privacyNote": "Aucune image ni palette n’est envoyée sur un serveur.",
+    "colorPrefix": "Couleur",
+    "allLocked": "Toutes les couleurs sont verrouillées.",
+    "reset": "Réinitialiser",
+    "removePhoto": "Masquer"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Farbpaletten-Studio",
+    "appSubtitle": "Extrahiere harmonische Farbpaletten aus Fotos oder erzeuge sie offline.",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "viewMoreApps": "Weitere Apps von TaiOne ↗",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "generate": "Erzeugen",
+    "spaceHint": "Leertaste",
+    "uploadPhoto": "Foto laden",
+    "reextract": "Neu extrahieren",
+    "harmonyLabel": "Farbharmonie",
+    "harmonyAuto": "Automatisch",
+    "harmonyAnalogous": "Analog",
+    "harmonyComplementary": "Komplementär",
+    "harmonySplit": "Teilungskompl.",
+    "harmonyTriadic": "Triadisch",
+    "harmonyMono": "Monochromatisch",
+    "countLabel": "Farbanzahl",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "savePalette": "Speichern",
+    "exportBtn": "Exportieren",
+    "shareBtn": "Link teilen",
+    "formatLabel": "Format",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "copy": "Kopieren",
+    "editColor": "Bearbeiten",
+    "movePrev": "Nach links",
+    "moveNext": "Nach rechts",
+    "removeColor": "Entfernen",
+    "addColor": "Farbe hinzu",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen.",
+    "sourceTitle": "Bild-Farbwähler",
+    "sourceDropHint": "Bild hier ablegen oder einfügen (Strg+V). 100 % lokal.",
+    "sourcePinHint": "Punkte verschieben oder direkt ins Bild tippen.",
+    "presetsLabel": "Beispielbilder",
+    "presetKyoto": "Morgen in Kyoto",
+    "presetAmalfi": "Amalfiküste",
+    "presetNordic": "Nordische Kiefer",
+    "presetTerracotta": "Terrakotta-Studio",
+    "contrastTitle": "WCAG-Kontrastprüfung",
+    "fgLabel": "Textfarbe",
+    "bgLabel": "Hintergrund",
+    "swapColors": "Tauschen",
+    "sampleHeading": "Klar lesbares Design",
+    "sampleBody": "Prüfe die Lesbarkeit von Farbkombinationen vor der Veröffentlichung.",
+    "sampleButton": "Hauptaktion",
+    "aaNormal": "AA Text",
+    "aaLarge": "AA Groß",
+    "aaaNormal": "AAA Text",
+    "aaaLarge": "AAA Groß",
+    "pass": "Bestanden",
+    "fail": "Zu niedrig",
+    "matrixLabel": "Kontrastmatrix",
+    "cvdLabel": "Sehschwäche-Simulation",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopie",
+    "cvdDeuteranopia": "Deuteranopie",
+    "cvdTritanopia": "Tritanopie",
+    "cvdGrayscale": "Graustufen",
+    "savedTitle": "Gespeicherte Paletten",
+    "savedEmpty": "Noch keine Paletten gespeichert.",
+    "backupExport": "JSON-Sicherung",
+    "backupImport": "JSON laden",
+    "deleteSaved": "Löschen",
+    "loadSaved": "Laden",
+    "defaultPaletteName": "Farbpalette",
+    "savedToast": "Lokal gespeichert.",
+    "deletedToast": "Gelöscht.",
+    "importedToast": "Sicherung wiederhergestellt.",
+    "importFailed": "Ungültige JSON-Datei.",
+    "exportTitle": "Farbpalette exportieren",
+    "copyCode": "Code kopieren",
+    "downloadSvg": "SVG speichern",
+    "downloadPng": "PNG speichern",
+    "shareCopied": "Freigabelink kopiert.",
+    "imageFailed": "Bild konnte nicht gelesen werden.",
+    "helpFeatures": "Leertaste erzeugt Paletten, Farben sperren und 3–8 Farben lokal aus Fotos extrahieren.",
+    "privacyNote": "Fotos und Paletten verlassen dein Gerät nie.",
+    "colorPrefix": "Farbe",
+    "allLocked": "Alle Farben sind gesperrt.",
+    "reset": "Zurücksetzen",
+    "removePhoto": "Bild ausblenden"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Studio Palette",
+    "appSubtitle": "Estrai palette armoniche dalle foto o generale offline.",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "viewMoreApps": "Altre app di TaiOne ↗",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "generate": "Genera",
+    "spaceHint": "Spazio",
+    "uploadPhoto": "Carica foto",
+    "reextract": "Riestrai",
+    "harmonyLabel": "Armonia",
+    "harmonyAuto": "Auto",
+    "harmonyAnalogous": "Analoga",
+    "harmonyComplementary": "Complementare",
+    "harmonySplit": "Divisa",
+    "harmonyTriadic": "Triadica",
+    "harmonyMono": "Monocromatica",
+    "countLabel": "Colori",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "savePalette": "Salva",
+    "exportBtn": "Esporta",
+    "shareBtn": "Condividi",
+    "formatLabel": "Formato",
+    "lock": "Blocca",
+    "unlock": "Sblocca",
+    "copy": "Copia",
+    "editColor": "Modifica",
+    "movePrev": "Prima",
+    "moveNext": "Dopo",
+    "removeColor": "Rimuovi",
+    "addColor": "Aggiungi",
+    "copied": "Copiato",
+    "copyFailed": "Copia non riuscita.",
+    "sourceTitle": "Contagocce immagine",
+    "sourceDropHint": "Trascina o incolla una foto (Ctrl+V). Solo in locale.",
+    "sourcePinHint": "Sposta i punti o tocca la foto per regolare il colore attivo.",
+    "presetsLabel": "Esempi",
+    "presetKyoto": "Alba a Kyoto",
+    "presetAmalfi": "Costiera Amalfitana",
+    "presetNordic": "Pino nordico",
+    "presetTerracotta": "Studio terracotta",
+    "contrastTitle": "Contrasto WCAG",
+    "fgLabel": "Testo",
+    "bgLabel": "Sfondo",
+    "swapColors": "Scambia",
+    "sampleHeading": "Leggibilità chiara",
+    "sampleBody": "Verifica il contrasto tra testo e sfondo.",
+    "sampleButton": "Azione principale",
+    "aaNormal": "AA Testo",
+    "aaLarge": "AA Grande",
+    "aaaNormal": "AAA Testo",
+    "aaaLarge": "AAA Grande",
+    "pass": "OK",
+    "fail": "No",
+    "matrixLabel": "Matrice di contrasto",
+    "cvdLabel": "Simulazione",
+    "cvdNone": "Normale",
+    "cvdProtanopia": "Protanopia",
+    "cvdDeuteranopia": "Deuteranopia",
+    "cvdTritanopia": "Tritanopia",
+    "cvdGrayscale": "Grigi",
+    "savedTitle": "Palette salvate",
+    "savedEmpty": "Nessuna palette salvata.",
+    "backupExport": "Backup JSON",
+    "backupImport": "Ripristina JSON",
+    "deleteSaved": "Elimina",
+    "loadSaved": "Applica",
+    "defaultPaletteName": "Palette",
+    "savedToast": "Salvata localmente.",
+    "deletedToast": "Eliminata.",
+    "importedToast": "Backup ripristinato.",
+    "importFailed": "JSON non valido.",
+    "exportTitle": "Esporta palette",
+    "copyCode": "Copia codice",
+    "downloadSvg": "Scarica SVG",
+    "downloadPng": "Scarica PNG",
+    "shareCopied": "Link copiato.",
+    "imageFailed": "Immagine non leggibile.",
+    "helpFeatures": "Premi Spazio per generare, blocca i colori ed estrai 3–8 colori in locale.",
+    "privacyNote": "Foto e palette restano sul tuo dispositivo.",
+    "colorPrefix": "Colore",
+    "allLocked": "Tutti i colori sono bloccati.",
+    "reset": "Ripristina",
+    "removePhoto": "Nascondi"
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Студия палитр",
+    "appSubtitle": "Извлекайте гармоничные палитры из фото или создавайте их офлайн.",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "viewMoreApps": "Другие приложения TaiOne ↗",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "generate": "Создать",
+    "spaceHint": "Пробел",
+    "uploadPhoto": "Загрузить",
+    "reextract": "Повторить",
+    "harmonyLabel": "Гармония",
+    "harmonyAuto": "Авто",
+    "harmonyAnalogous": "Аналогичная",
+    "harmonyComplementary": "Комплемент.",
+    "harmonySplit": "Раздельная",
+    "harmonyTriadic": "Триада",
+    "harmonyMono": "Монохром",
+    "countLabel": "Цвета",
+    "undo": "Назад",
+    "redo": "Вперёд",
+    "savePalette": "Сохранить",
+    "exportBtn": "Экспорт",
+    "shareBtn": "Ссылка",
+    "formatLabel": "Формат",
+    "lock": "Закрепить",
+    "unlock": "Открепить",
+    "copy": "Копировать",
+    "editColor": "Изменить",
+    "movePrev": "Раньше",
+    "moveNext": "Позже",
+    "removeColor": "Удалить",
+    "addColor": "Добавить",
+    "copied": "Скопировано",
+    "copyFailed": "Ошибка копирования.",
+    "sourceTitle": "Пипетка по фото",
+    "sourceDropHint": "Перетащите или вставьте фото (Ctrl+V). Локальная обработка.",
+    "sourcePinHint": "Двигайте маркеры или нажмите на фото.",
+    "presetsLabel": "Примеры",
+    "presetKyoto": "Рассвет в Киото",
+    "presetAmalfi": "Амальфи",
+    "presetNordic": "Северная сосна",
+    "presetTerracotta": "Терракота",
+    "contrastTitle": "Контраст WCAG",
+    "fgLabel": "Текст",
+    "bgLabel": "Фон",
+    "swapColors": "Поменять",
+    "sampleHeading": "Читаемый текст",
+    "sampleBody": "Проверьте контраст текста и фона.",
+    "sampleButton": "Действие",
+    "aaNormal": "AA Текст",
+    "aaLarge": "AA Крупный",
+    "aaaNormal": "AAA Текст",
+    "aaaLarge": "AAA Крупный",
+    "pass": "Ок",
+    "fail": "Мало",
+    "matrixLabel": "Матрица контраста",
+    "cvdLabel": "Симуляция",
+    "cvdNone": "Обычное",
+    "cvdProtanopia": "Протанопия",
+    "cvdDeuteranopia": "Дейтеранопия",
+    "cvdTritanopia": "Тританопия",
+    "cvdGrayscale": "Оттенки серого",
+    "savedTitle": "Сохранённые палитры",
+    "savedEmpty": "Пока нет сохранённых палитр.",
+    "backupExport": "Бэкап JSON",
+    "backupImport": "Импорт JSON",
+    "deleteSaved": "Удалить",
+    "loadSaved": "Открыть",
+    "defaultPaletteName": "Палитра",
+    "savedToast": "Сохранено.",
+    "deletedToast": "Удалено.",
+    "importedToast": "Восстановлено.",
+    "importFailed": "Неверный JSON.",
+    "exportTitle": "Экспорт палитры",
+    "copyCode": "Копировать код",
+    "downloadSvg": "Скачать SVG",
+    "downloadPng": "Скачать PNG",
+    "shareCopied": "Ссылка скопирована.",
+    "imageFailed": "Не удалось прочитать фото.",
+    "helpFeatures": "Пробел создаёт палитру, закрепляйте цвета и извлекайте 3–8 оттенков локально.",
+    "privacyNote": "Фото и палитры не покидают устройство.",
+    "colorPrefix": "Цвет",
+    "allLocked": "Все цвета закреплены.",
+    "reset": "Сброс",
+    "removePhoto": "Скрыть"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Renk Paleti Stüdyosu",
+    "appSubtitle": "Fotoğraflardan uyumlu paletler çıkarın veya çevrimdışı oluşturun.",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "viewMoreApps": "TaiOne uygulamaları ↗",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "generate": "Oluştur",
+    "spaceHint": "Boşluk",
+    "uploadPhoto": "Fotoğraf yükle",
+    "reextract": "Yeniden çıkar",
+    "harmonyLabel": "Uyum",
+    "harmonyAuto": "Otomatik",
+    "harmonyAnalogous": "Benzer",
+    "harmonyComplementary": "Tamamlayıcı",
+    "harmonySplit": "Bölünmüş",
+    "harmonyTriadic": "Üçlü",
+    "harmonyMono": "Tek renk",
+    "countLabel": "Renk",
+    "undo": "Geri al",
+    "redo": "İleri al",
+    "savePalette": "Kaydet",
+    "exportBtn": "Dışa aktar",
+    "shareBtn": "Bağlantı",
+    "formatLabel": "Biçim",
+    "lock": "Kilitle",
+    "unlock": "Kilidi aç",
+    "copy": "Kopyala",
+    "editColor": "Düzenle",
+    "movePrev": "Önce",
+    "moveNext": "Sonra",
+    "removeColor": "Sil",
+    "addColor": "Renk ekle",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı.",
+    "sourceTitle": "Görsel renk seçici",
+    "sourceDropHint": "Görsel bırakın veya yapıştırın (Ctrl+V). Tamamen yerel.",
+    "sourcePinHint": "İğneleri sürükleyin veya görsele dokunun.",
+    "presetsLabel": "Örnekler",
+    "presetKyoto": "Kyoto Şafağı",
+    "presetAmalfi": "Amalfi Kıyısı",
+    "presetNordic": "Kuzey Çamı",
+    "presetTerracotta": "Terakota",
+    "contrastTitle": "WCAG Kontrast",
+    "fgLabel": "Metin",
+    "bgLabel": "Arka plan",
+    "swapColors": "Değiştir",
+    "sampleHeading": "Net okunabilirlik",
+    "sampleBody": "Metin ve arka plan kontrastını kontrol edin.",
+    "sampleButton": "Ana eylem",
+    "aaNormal": "AA Metin",
+    "aaLarge": "AA Büyük",
+    "aaaNormal": "AAA Metin",
+    "aaaLarge": "AAA Büyük",
+    "pass": "Geçti",
+    "fail": "Kaldı",
+    "matrixLabel": "Kontrast matrisi",
+    "cvdLabel": "Simülasyon",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopi",
+    "cvdDeuteranopia": "Deuteranopi",
+    "cvdTritanopia": "Tritanopi",
+    "cvdGrayscale": "Gri ton",
+    "savedTitle": "Kayıtlı paletler",
+    "savedEmpty": "Henüz kayıtlı palet yok.",
+    "backupExport": "JSON yedek",
+    "backupImport": "JSON yükle",
+    "deleteSaved": "Sil",
+    "loadSaved": "Uygula",
+    "defaultPaletteName": "Palet",
+    "savedToast": "Kaydedildi.",
+    "deletedToast": "Silindi.",
+    "importedToast": "Geri yüklendi.",
+    "importFailed": "Geçersiz JSON.",
+    "exportTitle": "Paleti dışa aktar",
+    "copyCode": "Kodu kopyala",
+    "downloadSvg": "SVG indir",
+    "downloadPng": "PNG indir",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "imageFailed": "Görsel okunamadı.",
+    "helpFeatures": "Boşluk ile palet oluşturun, renkleri kilitleyin ve fotoğraflardan 3–8 renk çıkarın.",
+    "privacyNote": "Fotoğraflar cihazınızdan çıkmaz.",
+    "colorPrefix": "Renk",
+    "allLocked": "Tüm renkler kilitli.",
+    "reset": "Sıfırla",
+    "removePhoto": "Gizle"
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "استوديو لوحة الألوان",
+    "appSubtitle": "استخرج لوحات ألوان متناسقة من الصور أو أنشئها دون اتصال.",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "viewMoreApps": "المزيد من تطبيقات TaiOne ↗",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "generate": "إنشاء",
+    "spaceHint": "مسافة",
+    "uploadPhoto": "رفع صورة",
+    "reextract": "إعادة استخراج",
+    "harmonyLabel": "التناسق",
+    "harmonyAuto": "تلقائي",
+    "harmonyAnalogous": "متجاورة",
+    "harmonyComplementary": "مكمّلة",
+    "harmonySplit": "مكمّلة منقسمة",
+    "harmonyTriadic": "ثلاثية",
+    "harmonyMono": "أحادية",
+    "countLabel": "الألوان",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "savePalette": "حفظ",
+    "exportBtn": "تصدير",
+    "shareBtn": "مشاركة",
+    "formatLabel": "الصيغة",
+    "lock": "قفل",
+    "unlock": "إلغاء القفل",
+    "copy": "نسخ",
+    "editColor": "تعديل",
+    "movePrev": "تقديم",
+    "moveNext": "تأخير",
+    "removeColor": "حذف",
+    "addColor": "إضافة لون",
+    "copied": "تم النسخ",
+    "copyFailed": "فشل النسخ.",
+    "sourceTitle": "منتقي ألوان الصورة",
+    "sourceDropHint": "أسقط صورة أو الصقها (Ctrl+V). معالجة محلية بالكامل.",
+    "sourcePinHint": "اسحب الدبابيس أو المس الصورة لتعديل اللون النشط.",
+    "presetsLabel": "أمثلة",
+    "presetKyoto": "فجر كيوتو",
+    "presetAmalfi": "ساحل أمالفي",
+    "presetNordic": "صنوبر شمالي",
+    "presetTerracotta": "تيراكوتا",
+    "contrastTitle": "تباين WCAG",
+    "fgLabel": "النص",
+    "bgLabel": "الخلفية",
+    "swapColors": "تبديل",
+    "sampleHeading": "وضوح القراءة",
+    "sampleBody": "تحقق من سهولة قراءة النص على الخلفية.",
+    "sampleButton": "إجراء رئيسي",
+    "aaNormal": "AA نص",
+    "aaLarge": "AA كبير",
+    "aaaNormal": "AAA نص",
+    "aaaLarge": "AAA كبير",
+    "pass": "ناجح",
+    "fail": "ضعيف",
+    "matrixLabel": "مصفوفة التباين",
+    "cvdLabel": "محاكاة الرؤية",
+    "cvdNone": "عادي",
+    "cvdProtanopia": "عمى الأحمر",
+    "cvdDeuteranopia": "عمى الأخضر",
+    "cvdTritanopia": "عمى الأزرق",
+    "cvdGrayscale": "رمادي",
+    "savedTitle": "اللوحات المحفوظة",
+    "savedEmpty": "لا توجد لوحات محفوظة بعد.",
+    "backupExport": "نسخ JSON",
+    "backupImport": "استعادة JSON",
+    "deleteSaved": "حذف",
+    "loadSaved": "تطبيق",
+    "defaultPaletteName": "لوحة",
+    "savedToast": "تم الحفظ محليًا.",
+    "deletedToast": "تم الحذف.",
+    "importedToast": "تمت الاستعادة.",
+    "importFailed": "ملف JSON غير صالح.",
+    "exportTitle": "تصدير اللوحة",
+    "copyCode": "نسخ الكود",
+    "downloadSvg": "تنزيل SVG",
+    "downloadPng": "تنزيل PNG",
+    "shareCopied": "تم نسخ الرابط.",
+    "imageFailed": "تعذرت قراءة الصورة.",
+    "helpFeatures": "اضغط مسافة لإنشاء لوحة، واقفل الألوان المفضلة، واستخرج ٣ إلى ٨ ألوان محليًا.",
+    "privacyNote": "تبقى صورك ولوحاتك على جهازك فقط.",
+    "colorPrefix": "لون",
+    "allLocked": "جميع الألوان مقفلة.",
+    "reset": "إعادة تعيين",
+    "removePhoto": "إخفاء"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "रंग पैलेट स्टूडियो",
+    "appSubtitle": "फ़ोटो से संतुलित रंग निकालें या ऑफ़लाइन नए पैलेट बनाएँ।",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "viewMoreApps": "TaiOne के अन्य ऐप ↗",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "generate": "बनाएँ",
+    "spaceHint": "Space",
+    "uploadPhoto": "फ़ोटो चुनें",
+    "reextract": "फिर निकालें",
+    "harmonyLabel": "सामंजस्य",
+    "harmonyAuto": "स्वचालित",
+    "harmonyAnalogous": "समान",
+    "harmonyComplementary": "पूरक",
+    "harmonySplit": "विभाजित",
+    "harmonyTriadic": "त्रिभुज",
+    "harmonyMono": "एकवर्णी",
+    "countLabel": "रंग",
+    "undo": "पूर्ववत",
+    "redo": "पुनः",
+    "savePalette": "सहेजें",
+    "exportBtn": "निर्यात",
+    "shareBtn": "लिंक",
+    "formatLabel": "प्रारूप",
+    "lock": "लॉक",
+    "unlock": "अनलॉक",
+    "copy": "कॉपी",
+    "editColor": "संपादित करें",
+    "movePrev": "पहले",
+    "moveNext": "बाद में",
+    "removeColor": "हटाएँ",
+    "addColor": "रंग जोड़ें",
+    "copied": "कॉपी हुआ",
+    "copyFailed": "कॉपी नहीं हुआ।",
+    "sourceTitle": "छवि रंग चयन",
+    "sourceDropHint": "छवि छोड़ें या चिपकाएँ (Ctrl+V)। स्थानीय प्रोसेसिंग।",
+    "sourcePinHint": "पिन खींचें या छवि पर टैप करें।",
+    "presetsLabel": "उदाहरण",
+    "presetKyoto": "क्योटो सुबह",
+    "presetAmalfi": "अमाल्फी तट",
+    "presetNordic": "नॉर्डिक चीड़",
+    "presetTerracotta": "टेराकोटा",
+    "contrastTitle": "WCAG कंट्रास्ट",
+    "fgLabel": "टेक्स्ट",
+    "bgLabel": "पृष्ठभूमि",
+    "swapColors": "बदलें",
+    "sampleHeading": "साफ़ पठनीयता",
+    "sampleBody": "टेक्स्ट और पृष्ठभूमि की पठनीयता जाँचें।",
+    "sampleButton": "मुख्य बटन",
+    "aaNormal": "AA टेक्स्ट",
+    "aaLarge": "AA बड़ा",
+    "aaaNormal": "AAA टेक्स्ट",
+    "aaaLarge": "AAA बड़ा",
+    "pass": "पास",
+    "fail": "कम",
+    "matrixLabel": "कंट्रास्ट तालिका",
+    "cvdLabel": "दृष्टि सिमुलेशन",
+    "cvdNone": "सामान्य",
+    "cvdProtanopia": "प्रोटैनोपिया",
+    "cvdDeuteranopia": "ड्यूटेरैनोपिया",
+    "cvdTritanopia": "ट्राइटैनोपिया",
+    "cvdGrayscale": "ग्रेस्केल",
+    "savedTitle": "सहेजे पैलेट",
+    "savedEmpty": "अभी कोई पैलेट सहेजा नहीं गया।",
+    "backupExport": "JSON बैकअप",
+    "backupImport": "JSON लाएँ",
+    "deleteSaved": "हटाएँ",
+    "loadSaved": "लागू करें",
+    "defaultPaletteName": "पैलेट",
+    "savedToast": "सहेजा गया।",
+    "deletedToast": "हटाया गया।",
+    "importedToast": "पुनर्स्थापित।",
+    "importFailed": "अमान्य JSON।",
+    "exportTitle": "पैलेट निर्यात",
+    "copyCode": "कोड कॉपी करें",
+    "downloadSvg": "SVG डाउनलोड",
+    "downloadPng": "PNG डाउनलोड",
+    "shareCopied": "लिंक कॉपी हुआ।",
+    "imageFailed": "छवि पढ़ी नहीं जा सकी।",
+    "helpFeatures": "Space से पैलेट बनाएँ और फ़ोटो से 3–8 रंग निकालें।",
+    "privacyNote": "फ़ोटो आपके डिवाइस से बाहर नहीं जाती।",
+    "colorPrefix": "रंग",
+    "allLocked": "सभी रंग लॉक हैं।",
+    "reset": "रीसेट",
+    "removePhoto": "छुपाएँ"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "রঙ প্যালেট স্টুডিও",
+    "appSubtitle": "ছবি থেকে রঙ বের করুন বা অফলাইনে সামঞ্জস্যপূর্ণ প্যালেট তৈরি করুন।",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "viewMoreApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "generate": "তৈরি করুন",
+    "spaceHint": "Space",
+    "uploadPhoto": "ছবি আপলোড",
+    "reextract": "পুনরায় নিন",
+    "harmonyLabel": "সামঞ্জস্য",
+    "harmonyAuto": "স্বয়ংক্রিয়",
+    "harmonyAnalogous": "সদৃশ",
+    "harmonyComplementary": "পরিপূরক",
+    "harmonySplit": "বিভক্ত",
+    "harmonyTriadic": "ত্রিভুজ",
+    "harmonyMono": "একবর্ণ",
+    "countLabel": "রঙ",
+    "undo": "পূর্বাবস্থা",
+    "redo": "পুনরায়",
+    "savePalette": "সংরক্ষণ",
+    "exportBtn": "রপ্তানি",
+    "shareBtn": "লিঙ্ক",
+    "formatLabel": "ধরন",
+    "lock": "লক",
+    "unlock": "আনলক",
+    "copy": "কপি",
+    "editColor": "সম্পাদনা",
+    "movePrev": "আগে",
+    "moveNext": "পরে",
+    "removeColor": "মুছুন",
+    "addColor": "রঙ যোগ",
+    "copied": "কপি হয়েছে",
+    "copyFailed": "কপি হয়নি।",
+    "sourceTitle": "ছবি থেকে রঙ",
+    "sourceDropHint": "ছবি ছাড়ুন বা পেস্ট করুন (Ctrl+V)।",
+    "sourcePinHint": "পিন টানুন বা ছবিতে ট্যাপ করুন।",
+    "presetsLabel": "নমুনা",
+    "presetKyoto": "কিয়োটো ভোর",
+    "presetAmalfi": "আমালফি উপকূল",
+    "presetNordic": "নর্ডিক পাইন",
+    "presetTerracotta": "টেরাকোটা",
+    "contrastTitle": "WCAG কনট্রাস্ট",
+    "fgLabel": "লেখা",
+    "bgLabel": "পটভূমি",
+    "swapColors": "বদল",
+    "sampleHeading": "স্পষ্ট পাঠযোগ্যতা",
+    "sampleBody": "লেখা ও পটভূমির কনট্রাস্ট যাচাই করুন।",
+    "sampleButton": "মূল বোতাম",
+    "aaNormal": "AA লেখা",
+    "aaLarge": "AA বড়",
+    "aaaNormal": "AAA লেখা",
+    "aaaLarge": "AAA বড়",
+    "pass": "পাস",
+    "fail": "কম",
+    "matrixLabel": "কনট্রাস্ট ম্যাট্রিক্স",
+    "cvdLabel": "দৃষ্টি সিমুলেশন",
+    "cvdNone": "স্বাভাবিক",
+    "cvdProtanopia": "প্রোটানোপিয়া",
+    "cvdDeuteranopia": "ডিউটেরানোপিয়া",
+    "cvdTritanopia": "ট্রাইটানোপিয়া",
+    "cvdGrayscale": "গ্রেস্কেল",
+    "savedTitle": "সংরক্ষিত প্যালেট",
+    "savedEmpty": "কোনো প্যালেট সংরক্ষিত নেই।",
+    "backupExport": "JSON ব্যাকআপ",
+    "backupImport": "JSON লোড",
+    "deleteSaved": "মুছুন",
+    "loadSaved": "প্রয়োগ",
+    "defaultPaletteName": "প্যালেট",
+    "savedToast": "সংরক্ষিত।",
+    "deletedToast": "মুছে ফেলা হয়েছে।",
+    "importedToast": "পুনরুদ্ধার হয়েছে।",
+    "importFailed": "সঠিক JSON নয়।",
+    "exportTitle": "প্যালেট রপ্তানি",
+    "copyCode": "কোড কপি",
+    "downloadSvg": "SVG ডাউনলোড",
+    "downloadPng": "PNG ডাউনলোড",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "imageFailed": "ছবি পড়া যায়নি।",
+    "helpFeatures": "Space দিয়ে প্যালেট তৈরি করুন ও ছবি থেকে ৩–৮ রঙ নিন।",
+    "privacyNote": "ছবি ডিভাইসেই থাকে।",
+    "colorPrefix": "রঙ",
+    "allLocked": "সব রঙ লক করা।",
+    "reset": "রিসেট",
+    "removePhoto": "লুকান"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Studio Palet Warna",
+    "appSubtitle": "Ekstrak palet warna harmonis dari foto atau buat secara offline.",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "viewMoreApps": "Aplikasi TaiOne lainnya ↗",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "generate": "Buat",
+    "spaceHint": "Spasi",
+    "uploadPhoto": "Unggah foto",
+    "reextract": "Ekstrak ulang",
+    "harmonyLabel": "Harmoni",
+    "harmonyAuto": "Otomatis",
+    "harmonyAnalogous": "Analog",
+    "harmonyComplementary": "Komplementer",
+    "harmonySplit": "Terbagi",
+    "harmonyTriadic": "Triadik",
+    "harmonyMono": "Monokrom",
+    "countLabel": "Warna",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "savePalette": "Simpan",
+    "exportBtn": "Ekspor",
+    "shareBtn": "Tautan",
+    "formatLabel": "Format",
+    "lock": "Kunci",
+    "unlock": "Buka kunci",
+    "copy": "Salin",
+    "editColor": "Edit",
+    "movePrev": "Sebelumnya",
+    "moveNext": "Berikutnya",
+    "removeColor": "Hapus",
+    "addColor": "Tambah",
+    "copied": "Disalin",
+    "copyFailed": "Gagal menyalin.",
+    "sourceTitle": "Pengambil warna gambar",
+    "sourceDropHint": "Lepas atau tempel gambar (Ctrl+V). Diproses lokal.",
+    "sourcePinHint": "Seret pin atau ketuk gambar untuk menyesuaikan warna aktif.",
+    "presetsLabel": "Contoh",
+    "presetKyoto": "Fajar Kyoto",
+    "presetAmalfi": "Pantai Amalfi",
+    "presetNordic": "Pinus Nordik",
+    "presetTerracotta": "Studio Terakota",
+    "contrastTitle": "Kontras WCAG",
+    "fgLabel": "Teks",
+    "bgLabel": "Latar",
+    "swapColors": "Tukar",
+    "sampleHeading": "Jelas terbaca",
+    "sampleBody": "Periksa keterbacaan teks dan latar belakang.",
+    "sampleButton": "Aksi utama",
+    "aaNormal": "AA Teks",
+    "aaLarge": "AA Besar",
+    "aaaNormal": "AAA Teks",
+    "aaaLarge": "AAA Besar",
+    "pass": "Lulus",
+    "fail": "Gagal",
+    "matrixLabel": "Matriks kontras",
+    "cvdLabel": "Simulasi",
+    "cvdNone": "Normal",
+    "cvdProtanopia": "Protanopia",
+    "cvdDeuteranopia": "Deuteranopia",
+    "cvdTritanopia": "Tritanopia",
+    "cvdGrayscale": "Abu-abu",
+    "savedTitle": "Palet tersimpan",
+    "savedEmpty": "Belum ada palet tersimpan.",
+    "backupExport": "Cadangkan JSON",
+    "backupImport": "Pulihkan JSON",
+    "deleteSaved": "Hapus",
+    "loadSaved": "Terapkan",
+    "defaultPaletteName": "Palet",
+    "savedToast": "Tersimpan.",
+    "deletedToast": "Dihapus.",
+    "importedToast": "Dipulihkan.",
+    "importFailed": "JSON tidak valid.",
+    "exportTitle": "Ekspor palet",
+    "copyCode": "Salin kode",
+    "downloadSvg": "Unduh SVG",
+    "downloadPng": "Unduh PNG",
+    "shareCopied": "Tautan disalin.",
+    "imageFailed": "Gambar tidak terbaca.",
+    "helpFeatures": "Tekan Spasi untuk membuat palet dan ekstrak 3–8 warna secara lokal.",
+    "privacyNote": "Foto tetap tersimpan di perangkat Anda.",
+    "colorPrefix": "Warna",
+    "allLocked": "Semua warna terkunci.",
+    "reset": "Reset",
+    "removePhoto": "Sembunyikan"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Bảng Phối Màu",
+    "appSubtitle": "Trích xuất bảng màu hài hòa từ ảnh hoặc tạo nhanh ngoại tuyến.",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "viewMoreApps": "Ứng dụng khác của TaiOne ↗",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "generate": "Tạo màu",
+    "spaceHint": "Space",
+    "uploadPhoto": "Tải ảnh",
+    "reextract": "Lấy lại",
+    "harmonyLabel": "Hài hòa",
+    "harmonyAuto": "Tự động",
+    "harmonyAnalogous": "Tương đồng",
+    "harmonyComplementary": "Bổ túc",
+    "harmonySplit": "Bổ túc kép",
+    "harmonyTriadic": "Tam giác",
+    "harmonyMono": "Đơn sắc",
+    "countLabel": "Số màu",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "savePalette": "Lưu",
+    "exportBtn": "Xuất",
+    "shareBtn": "Liên kết",
+    "formatLabel": "Định dạng",
+    "lock": "Khóa",
+    "unlock": "Mở khóa",
+    "copy": "Chép",
+    "editColor": "Sửa",
+    "movePrev": "Trước",
+    "moveNext": "Sau",
+    "removeColor": "Xóa",
+    "addColor": "Thêm màu",
+    "copied": "Đã chép",
+    "copyFailed": "Không chép được.",
+    "sourceTitle": "Lấy màu từ ảnh",
+    "sourceDropHint": "Thả hoặc dán ảnh (Ctrl+V). Xử lý cục bộ.",
+    "sourcePinHint": "Kéo ghim hoặc chạm vào ảnh để chỉnh màu đang chọn.",
+    "presetsLabel": "Ảnh mẫu",
+    "presetKyoto": "Bình minh Kyoto",
+    "presetAmalfi": "Bờ biển Amalfi",
+    "presetNordic": "Thông Bắc Âu",
+    "presetTerracotta": "Xưởng gốm",
+    "contrastTitle": "Tương phản WCAG",
+    "fgLabel": "Chữ",
+    "bgLabel": "Nền",
+    "swapColors": "Đổi",
+    "sampleHeading": "Dễ đọc rõ nét",
+    "sampleBody": "Kiểm tra độ tương phản giữa chữ và nền.",
+    "sampleButton": "Nút chính",
+    "aaNormal": "AA Chữ",
+    "aaLarge": "AA Lớn",
+    "aaaNormal": "AAA Chữ",
+    "aaaLarge": "AAA Lớn",
+    "pass": "Đạt",
+    "fail": "Thấp",
+    "matrixLabel": "Ma trận tương phản",
+    "cvdLabel": "Mô phỏng",
+    "cvdNone": "Bình thường",
+    "cvdProtanopia": "Mù đỏ",
+    "cvdDeuteranopia": "Mù xanh lá",
+    "cvdTritanopia": "Mù xanh dương",
+    "cvdGrayscale": "Xám",
+    "savedTitle": "Bảng màu đã lưu",
+    "savedEmpty": "Chưa có bảng màu nào.",
+    "backupExport": "Sao lưu JSON",
+    "backupImport": "Khôi phục JSON",
+    "deleteSaved": "Xóa",
+    "loadSaved": "Dùng",
+    "defaultPaletteName": "Bảng màu",
+    "savedToast": "Đã lưu.",
+    "deletedToast": "Đã xóa.",
+    "importedToast": "Đã khôi phục.",
+    "importFailed": "JSON không hợp lệ.",
+    "exportTitle": "Xuất bảng màu",
+    "copyCode": "Chép mã",
+    "downloadSvg": "Tải SVG",
+    "downloadPng": "Tải PNG",
+    "shareCopied": "Đã chép liên kết.",
+    "imageFailed": "Không đọc được ảnh.",
+    "helpFeatures": "Nhấn Space để tạo bảng màu và trích xuất 3–8 màu ngay trên máy.",
+    "privacyNote": "Ảnh luôn ở trên thiết bị của bạn.",
+    "colorPrefix": "Màu",
+    "allLocked": "Tất cả màu đã bị khóa.",
+    "reset": "Đặt lại",
+    "removePhoto": "Ẩn ảnh"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "สตูดิโอชุดสี",
+    "appSubtitle": "ดึงชุดสีจากภาพถ่ายหรือสร้างชุดสีที่เข้ากันแบบออฟไลน์",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "viewMoreApps": "แอปอื่นของ TaiOne ↗",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "generate": "สร้างสี",
+    "spaceHint": "Space",
+    "uploadPhoto": "อัปโหลดรูป",
+    "reextract": "ดึงสีใหม่",
+    "harmonyLabel": "ความกลมกลืน",
+    "harmonyAuto": "อัตโนมัติ",
+    "harmonyAnalogous": "ข้างเคียง",
+    "harmonyComplementary": "คู่ตรงข้าม",
+    "harmonySplit": "แยกคู่ตรงข้าม",
+    "harmonyTriadic": "สามเหลี่ยม",
+    "harmonyMono": "สีเดียว",
+    "countLabel": "จำนวนสี",
+    "undo": "ย้อนกลับ",
+    "redo": "ทำซ้ำ",
+    "savePalette": "บันทึก",
+    "exportBtn": "ส่งออก",
+    "shareBtn": "แชร์ลิงก์",
+    "formatLabel": "รูปแบบ",
+    "lock": "ล็อก",
+    "unlock": "ปลดล็อก",
+    "copy": "คัดลอก",
+    "editColor": "แก้ไข",
+    "movePrev": "ก่อนหน้า",
+    "moveNext": "ถัดไป",
+    "removeColor": "ลบ",
+    "addColor": "เพิ่มสี",
+    "copied": "คัดลอกแล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ",
+    "sourceTitle": "ดูดสีจากภาพ",
+    "sourceDropHint": "วางหรือแปะรูป (Ctrl+V) ประมวลผลในเครื่อง",
+    "sourcePinHint": "ลากหมุดหรือแตะที่รูปเพื่อปรับสีที่เลือก",
+    "presetsLabel": "ตัวอย่าง",
+    "presetKyoto": "รุ่งเช้าเกียวโต",
+    "presetAmalfi": "ชายฝั่งอามาลฟี",
+    "presetNordic": "สนนอร์ดิก",
+    "presetTerracotta": "สตูดิโอเทอร์ราคอตตา",
+    "contrastTitle": "ความคมชัด WCAG",
+    "fgLabel": "ตัวอักษร",
+    "bgLabel": "พื้นหลัง",
+    "swapColors": "สลับ",
+    "sampleHeading": "อ่านง่ายชัดเจน",
+    "sampleBody": "ตรวจสอบความอ่านง่ายของตัวอักษรและพื้นหลัง",
+    "sampleButton": "ปุ่มหลัก",
+    "aaNormal": "AA ปกติ",
+    "aaLarge": "AA ใหญ่",
+    "aaaNormal": "AAA ปกติ",
+    "aaaLarge": "AAA ใหญ่",
+    "pass": "ผ่าน",
+    "fail": "ต่ำ",
+    "matrixLabel": "ตารางความคมชัด",
+    "cvdLabel": "จำลองการมองเห็น",
+    "cvdNone": "ปกติ",
+    "cvdProtanopia": "บอดสีแดง",
+    "cvdDeuteranopia": "บอดสีเขียว",
+    "cvdTritanopia": "บอดสีน้ำเงิน",
+    "cvdGrayscale": "ขาวดำ",
+    "savedTitle": "ชุดสีที่บันทึก",
+    "savedEmpty": "ยังไม่มีชุดสีที่บันทึก",
+    "backupExport": "สำรอง JSON",
+    "backupImport": "นำเข้า JSON",
+    "deleteSaved": "ลบ",
+    "loadSaved": "ใช้สี",
+    "defaultPaletteName": "ชุดสี",
+    "savedToast": "บันทึกแล้ว",
+    "deletedToast": "ลบแล้ว",
+    "importedToast": "กู้คืนแล้ว",
+    "importFailed": "JSON ไม่ถูกต้อง",
+    "exportTitle": "ส่งออกชุดสี",
+    "copyCode": "คัดลอกโค้ด",
+    "downloadSvg": "ดาวน์โหลด SVG",
+    "downloadPng": "ดาวน์โหลด PNG",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "imageFailed": "อ่านรูปไม่สำเร็จ",
+    "helpFeatures": "กด Space เพื่อสร้างชุดสีและดึง 3–8 สีจากรูปได้ทันที",
+    "privacyNote": "รูปภาพอยู่ในอุปกรณ์ของคุณเท่านั้น",
+    "colorPrefix": "สี",
+    "allLocked": "สีทั้งหมดถูกล็อกอยู่",
+    "reset": "รีเซ็ต",
+    "removePhoto": "ซ่อนรูป"
+  }
+};
+
+const COLOR_FAMILY_NAMES = {
+  en: {
+    ivory: 'Ivory', charcoal: 'Charcoal', mist: 'Mist', stone: 'Stone', slate: 'Slate',
+    blush: 'Blush', burgundy: 'Burgundy', terracotta: 'Terracotta', rose: 'Rose',
+    sand: 'Sand', espresso: 'Espresso', amber: 'Amber', cream: 'Cream', olive: 'Olive', ochre: 'Ochre',
+    mint: 'Mint', pine: 'Pine', sage: 'Sage', frost: 'Frost', teal: 'Teal', lagoon: 'Lagoon',
+    sky: 'Sky', navy: 'Navy', cobalt: 'Cobalt', lavender: 'Lavender', plum: 'Plum', indigo: 'Indigo',
+    petal: 'Petal', wine: 'Wine', mauve: 'Mauve', neutral: 'Neutral'
+  },
+  'zh-TW': {
+    ivory: '象牙白', charcoal: '炭墨黑', mist: '霧灰', stone: '石灰', slate: '岩灰',
+    blush: '胭脂粉', burgundy: '酒紅', terracotta: '赤陶', rose: '玫瑰',
+    sand: '暖沙', espresso: '濃咖', amber: '琥珀', cream: '奶油', olive: '橄欖', ochre: '赭黃',
+    mint: '薄荷', pine: '深松', sage: '鼠尾草', frost: '霜青', teal: '墨綠藍', lagoon: '潟湖藍',
+    sky: '霧藍', navy: '靛海', cobalt: '鈷藍', lavender: '薰衣草', plum: '梅紫', indigo: '靛藍',
+    petal: '花瓣粉', wine: '莓酒紅', mauve: '藕紫', neutral: '中性色'
+  },
+  'zh-CN': {
+    ivory: '象牙白', charcoal: '炭墨黑', mist: '雾灰', stone: '石灰', slate: '岩灰',
+    blush: '胭脂粉', burgundy: '酒红', terracotta: '赤陶', rose: '玫瑰',
+    sand: '暖沙', espresso: '浓咖', amber: '琥珀', cream: '奶油', olive: '橄榄', ochre: '赭黄',
+    mint: '薄荷', pine: '深松', sage: '鼠尾草', frost: '霜青', teal: '墨绿蓝', lagoon: '泻湖蓝',
+    sky: '雾蓝', navy: '靛海', cobalt: '钴蓝', lavender: '薰衣草', plum: '梅紫', indigo: '靛蓝',
+    petal: '花瓣粉', wine: '莓酒红', mauve: '藕紫', neutral: '中性色'
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, COLOR_FAMILY_NAMES, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure front-end color science, image palette extraction (Modified Median-Cut + K-Means),
+// WCAG 2.1 contrast calculation, color harmony generation, color-blindness simulation,
+// procedural sample photographs, and code/SVG exporters.
+
+const ColorLab = (() => {
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const mod = (n, m) => ((n % m) + m) % m;
+
+  function rgbToHex(r, g, b) {
+    const c = x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0');
+    return ('#' + c(r) + c(g) + c(b)).toUpperCase();
+  }
+
+  function parseHex(input) {
+    if (typeof input !== 'string') return null;
+    const raw = input.trim().replace(/^#/, '');
+    let hex = raw;
+    if (/^[0-9a-f]{3}$/i.test(raw)) {
+      hex = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+    } else if (!/^[0-9a-f]{6}$/i.test(raw)) {
+      return null;
+    }
+    const n = parseInt(hex, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function normalizeHex(input) {
+    const rgb = parseHex(input);
+    return rgb ? rgbToHex(rgb.r, rgb.g, rgb.b) : null;
+  }
+
+  function rgbToHsl(r, g, b) {
+    const rn = r / 255, gn = g / 255, bn = b / 255;
+    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    let h = 0, s = 0;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+        case gn: h = (bn - rn) / d + 2; break;
+        default: h = (rn - gn) / d + 4; break;
+      }
+      h *= 60;
+    }
+    return { h: mod(Math.round(h), 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+
+  function hslToRgb(h, s, l) {
+    const hn = mod(h, 360) / 360;
+    const sn = clamp(s, 0, 100) / 100;
+    const ln = clamp(l, 0, 100) / 100;
+    if (sn === 0) {
+      const v = Math.round(ln * 255);
+      return { r: v, g: v, b: v };
+    }
+    const hue2rgb = (p, q, t) => {
+      let tn = t;
+      if (tn < 0) tn += 1;
+      if (tn > 1) tn -= 1;
+      if (tn < 1 / 6) return p + (q - p) * 6 * tn;
+      if (tn < 1 / 2) return q;
+      if (tn < 2 / 3) return p + (q - p) * (2 / 3 - tn) * 6;
+      return p;
+    };
+    const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+    const p = 2 * ln - q;
+    return {
+      r: Math.round(hue2rgb(p, q, hn + 1 / 3) * 255),
+      g: Math.round(hue2rgb(p, q, hn) * 255),
+      b: Math.round(hue2rgb(p, q, hn - 1 / 3) * 255)
+    };
+  }
+
+  function hslToHex(h, s, l) {
+    const { r, g, b } = hslToRgb(h, s, l);
+    return rgbToHex(r, g, b);
+  }
+
+  function srgbToLinear(c) {
+    const v = clamp(c, 0, 255) / 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+
+  function linearToSrgb(v) {
+    const c = clamp(v, 0, 1);
+    return c <= 0.0031308 ? c * 12.92 * 255 : (1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255;
+  }
+
+  // Perceptually uniform OKLab for clustering and color distance.
+  function rgbToOklab(r, g, b) {
+    const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+    const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+    return {
+      L: 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+      a: 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+      b: 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    };
+  }
+
+  function rgbToOklch(r, g, b) {
+    const { L, a, b: bb } = rgbToOklab(r, g, b);
+    const C = Math.sqrt(a * a + bb * bb);
+    const H = mod(Math.atan2(bb, a) * (180 / Math.PI), 360);
+    return {
+      l: Math.round(L * 1000) / 10,
+      c: Math.round(C * 1000) / 1000,
+      h: C < 0.004 ? 0 : Math.round(H)
+    };
+  }
+
+  function labDistSq(p, q) {
+    const dL = p.L - q.L, da = p.a - q.a, db = p.b - q.b;
+    return dL * dL + da * da + db * db;
+  }
+
+  function relativeLuminance(r, g, b) {
+    return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+  }
+
+  function contrastRatio(hexA, hexB) {
+    const a = parseHex(hexA), b = parseHex(hexB);
+    if (!a || !b) return 1;
+    const la = relativeLuminance(a.r, a.g, a.b);
+    const lb = relativeLuminance(b.r, b.g, b.b);
+    const hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function bestTextColor(hex) {
+    const dark = '#161A18';
+    const light = '#FAF9F5';
+    return contrastRatio(hex, light) >= contrastRatio(hex, dark) ? light : dark;
+  }
+
+  function wcagGrade(ratio) {
+    if (ratio >= 7) return 'AAA';
+    if (ratio >= 4.5) return 'AA';
+    if (ratio >= 3) return 'AA+';
+    return 'Fail';
+  }
+
+  // Approximate color-vision deficiency simulation in linear RGB (Viénot/Brettel-inspired matrices).
+  const CVD_MATRICES = {
+    none: null,
+    protanopia: [
+      [0.152286, 1.052583, -0.204868],
+      [0.114503, 0.786281, 0.099216],
+      [-0.003882, -0.048116, 1.051998]
+    ],
+    deuteranopia: [
+      [0.367322, 0.860646, -0.227968],
+      [0.280085, 0.672501, 0.047413],
+      [-0.011820, 0.042940, 0.968881]
+    ],
+    tritanopia: [
+      [1.255528, -0.076749, -0.178779],
+      [-0.078411, 0.930809, 0.147602],
+      [0.004733, 0.691367, 0.303900]
+    ]
+  };
+
+  function simulateCvd(hex, mode) {
+    if (!mode || mode === 'none') return normalizeHex(hex) || '#000000';
+    const rgb = parseHex(hex);
+    if (!rgb) return '#000000';
+    if (mode === 'grayscale') {
+      const y = linearToSrgb(relativeLuminance(rgb.r, rgb.g, rgb.b));
+      return rgbToHex(y, y, y);
+    }
+    const m = CVD_MATRICES[mode];
+    if (!m) return rgbToHex(rgb.r, rgb.g, rgb.b);
+    const lr = srgbToLinear(rgb.r), lg = srgbToLinear(rgb.g), lb = srgbToLinear(rgb.b);
+    const nr = m[0][0] * lr + m[0][1] * lg + m[0][2] * lb;
+    const ng = m[1][0] * lr + m[1][1] * lg + m[1][2] * lb;
+    const nb = m[2][0] * lr + m[2][1] * lg + m[2][2] * lb;
+    return rgbToHex(linearToSrgb(nr), linearToSrgb(ng), linearToSrgb(nb));
+  }
+
+  function formatColor(hex, fmt) {
+    const rgb = parseHex(hex);
+    if (!rgb) return hex;
+    if (fmt === 'rgb') return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    if (fmt === 'hsl') {
+      const h = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      return `hsl(${h.h}, ${h.s}%, ${h.l}%)`;
+    }
+    if (fmt === 'oklch') {
+      const o = rgbToOklch(rgb.r, rgb.g, rgb.b);
+      return `oklch(${o.l}% ${o.c} ${o.h})`;
+    }
+    return rgbToHex(rgb.r, rgb.g, rgb.b);
+  }
+
+  // Human-readable color family key (translated in locales.js or used as clean CSS token name).
+  function colorNameKey(hex) {
+    const rgb = parseHex(hex);
+    if (!rgb) return 'neutral';
+    const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+    if (l >= 93) return 'ivory';
+    if (l <= 13) return 'charcoal';
+    if (s <= 11) {
+      if (l > 72) return 'mist';
+      if (l > 42) return 'stone';
+      return 'slate';
+    }
+    if (h < 18 || h >= 342) return l > 72 ? 'blush' : l < 35 ? 'burgundy' : s > 42 ? 'terracotta' : 'rose';
+    if (h < 42) return l > 72 ? 'sand' : l < 38 ? 'espresso' : 'amber';
+    if (h < 68) return l > 72 ? 'cream' : l < 42 ? 'olive' : 'ochre';
+    if (h < 150) return l > 74 ? 'mint' : l < 35 ? 'pine' : 'sage';
+    if (h < 195) return l > 74 ? 'frost' : l < 36 ? 'teal' : 'lagoon';
+    if (h < 252) return l > 74 ? 'sky' : l < 35 ? 'navy' : 'cobalt';
+    if (h < 292) return l > 74 ? 'lavender' : l < 36 ? 'plum' : 'indigo';
+    return l > 74 ? 'petal' : l < 36 ? 'wine' : 'mauve';
+  }
+
+  // Extract k representative colors from RGBA pixel buffer (already downsampled <= 320px).
+  // Returns [{ hex, ratio, x, y }] where x, y are normalized [0..1] pin coordinates in the source image.
+  function extractFromPixels(data, width, height, count, lockedHexes = []) {
+    const k = clamp(Math.round(count), 3, 8);
+    const totalPixels = width * height;
+    const stride = Math.max(1, Math.floor(Math.sqrt(totalPixels / 3200)));
+    const samples = [];
+    for (let y = 0; y < height; y += stride) {
+      for (let x = 0; x < width; x += stride) {
+        const i = (y * width + x) * 4;
+        const a = data[i + 3];
+        if (a < 180) continue;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lab = rgbToOklab(r, g, b);
+        const chroma = Math.sqrt(lab.a * lab.a + lab.b * lab.b);
+        // Gentle weight boost for chromatic pixels so subtle accents aren't drowned by white walls.
+        const weight = 1 + Math.min(chroma * 4.2, 1.35);
+        samples.push({ r, g, b, L: lab.L, a: lab.a, bb: lab.b, w: weight, x: (x + 0.5) / width, y: (y + 0.5) / height });
+      }
+    }
+    if (!samples.length) {
+      return generateHarmony('auto', k).map((hex, i) => ({
+        hex, ratio: Math.round(100 / k), x: (i + 0.5) / k, y: 0.5
+      }));
+    }
+
+    const needCount = Math.max(1, k - lockedHexes.length);
+    const lockedLabs = lockedHexes.map(h => parseHex(h)).filter(Boolean).map(c => rgbToOklab(c.r, c.g, c.b));
+    // Over-sample candidate clusters so we can deduplicate near-locked colors and pick the best spread.
+    const poolSize = Math.min(Math.max(needCount + lockedLabs.length + 3, 6), 12);
+
+    // Modified Median-Cut initialization on RGB/OKLab spread
+    let buckets = [samples];
+    while (buckets.length < poolSize) {
+      let splitIdx = -1, bestScore = -1, bestAxis = 'r';
+      for (let bi = 0; bi < buckets.length; bi++) {
+        const box = buckets[bi];
+        if (box.length < 4) continue;
+        let minL = 1, maxL = 0, minA = 1, maxA = -1, minB = 1, maxB = -1;
+        for (const p of box) {
+          if (p.L < minL) minL = p.L; if (p.L > maxL) maxL = p.L;
+          if (p.a < minA) minA = p.a; if (p.a > maxA) maxA = p.a;
+          if (p.bb < minB) minB = p.bb; if (p.bb > maxB) maxB = p.bb;
+        }
+        const dL = (maxL - minL) * 1.15;
+        const dA = (maxA - minA) * 1.6;
+        const dB = (maxB - minB) * 1.6;
+        const range = Math.max(dL, dA, dB);
+        const score = range * Math.sqrt(box.length);
+        if (score > bestScore) {
+          bestScore = score;
+          splitIdx = bi;
+          bestAxis = dL >= dA && dL >= dB ? 'L' : dA >= dB ? 'a' : 'bb';
+        }
+      }
+      if (splitIdx === -1) break;
+      const box = buckets.splice(splitIdx, 1)[0];
+      box.sort((p, q) => p[bestAxis] - q[bestAxis]);
+      const mid = box.length >> 1;
+      buckets.push(box.slice(0, mid), box.slice(mid));
+    }
+
+    let centers = buckets.map(box => {
+      let sL = 0, sA = 0, sB = 0, sW = 0;
+      for (const p of box) {
+        sL += p.L * p.w; sA += p.a * p.w; sB += p.bb * p.w; sW += p.w;
+      }
+      return { L: sL / sW, a: sA / sW, b: sB / sW };
+    });
+
+    // 6 iterations of weighted K-Means in OKLab
+    const assign = new Int32Array(samples.length);
+    for (let iter = 0; iter < 6; iter++) {
+      const sums = centers.map(() => ({ L: 0, a: 0, b: 0, w: 0 }));
+      for (let si = 0; si < samples.length; si++) {
+        const p = samples[si];
+        let best = 0, bestD = Infinity;
+        for (let ci = 0; ci < centers.length; ci++) {
+          const c = centers[ci];
+          const dL = p.L - c.L, da = p.a - c.a, db = p.bb - c.b;
+          const d = dL * dL + da * da + db * db;
+          if (d < bestD) { bestD = d; best = ci; }
+        }
+        assign[si] = best;
+        const s = sums[best];
+        s.L += p.L * p.w; s.a += p.a * p.w; s.b += p.bb * p.w; s.w += p.w;
+      }
+      for (let ci = 0; ci < centers.length; ci++) {
+        if (sums[ci].w > 0) {
+          centers[ci] = { L: sums[ci].L / sums[ci].w, a: sums[ci].a / sums[ci].w, b: sums[ci].b / sums[ci].w };
+        }
+      }
+    }
+
+    // Aggregate RGB, unweighted area, and closest representative pixel coordinate per cluster
+    const stats = centers.map(() => ({ r: 0, g: 0, b: 0, count: 0, weight: 0, bestD: Infinity, px: 0.5, py: 0.5, pr: 0, pg: 0, pb: 0 }));
+    for (let si = 0; si < samples.length; si++) {
+      const ci = assign[si];
+      const p = samples[si];
+      const c = centers[ci];
+      const st = stats[ci];
+      st.r += p.r; st.g += p.g; st.b += p.b;
+      st.count += 1;
+      st.weight += p.w;
+      const d = (p.L - c.L) ** 2 + (p.a - c.a) ** 2 + (p.bb - c.b) ** 2;
+      if (d < st.bestD) {
+        st.bestD = d; st.px = p.x; st.py = p.y; st.pr = p.r; st.pg = p.g; st.pb = p.b;
+      }
+    }
+
+    const candidates = stats
+      .filter(st => st.count > 0)
+      .map(st => {
+        const r = st.r / st.count, g = st.g / st.count, b = st.b / st.count;
+        const lab = rgbToOklab(r, g, b);
+        const chroma = Math.sqrt(lab.a * lab.a + lab.b * lab.b);
+        return {
+          r, g, b, lab,
+          hex: rgbToHex(r, g, b),
+          count: st.count,
+          score: (st.count / samples.length) * (0.7 + Math.min(chroma * 5, 1.4)),
+          x: clamp(st.px, 0.04, 0.96),
+          y: clamp(st.py, 0.04, 0.96)
+        };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    // Greedily pick distinct colors avoiding already chosen and locked colors
+    const chosen = [];
+    for (const minDistSq of [0.016, 0.008, 0.003, 0]) {
+      for (const cand of candidates) {
+        if (chosen.length >= needCount) break;
+        if (chosen.includes(cand)) continue;
+        const tooCloseLocked = lockedLabs.some(l => labDistSq(cand.lab, l) < minDistSq);
+        const tooCloseChosen = chosen.some(c => labDistSq(cand.lab, c.lab) < minDistSq);
+        if (!tooCloseLocked && !tooCloseChosen) chosen.push(cand);
+      }
+      if (chosen.length >= needCount) break;
+    }
+
+    // Pad with slight tonal variations if image is nearly solid color
+    while (chosen.length < needCount) {
+      const base = chosen[chosen.length % Math.max(1, chosen.length)] || candidates[0];
+      const hsl = rgbToHsl(base.r, base.g, base.b);
+      const shift = chosen.length % 2 === 0 ? 18 : -18;
+      const l = clamp(hsl.l + shift * (1 + Math.floor(chosen.length / 2) * 0.4), 12, 92);
+      const hex = hslToHex(hsl.h, Math.max(8, hsl.s - 6), l);
+      const rgb = parseHex(hex);
+      chosen.push({
+        r: rgb.r, g: rgb.g, b: rgb.b, lab: rgbToOklab(rgb.r, rgb.g, rgb.b),
+        hex, count: 1, x: clamp(0.15 + chosen.length * 0.14, 0.08, 0.92), y: 0.5
+      });
+    }
+
+    // Sort extracted palette by lightness (deep anchor -> airy highlight) for a refined studio presentation
+    chosen.sort((a, b) => a.lab.L - b.lab.L);
+    const totalCount = chosen.reduce((s, c) => s + c.count, 0) || 1;
+    let remainingPct = 100;
+    return chosen.map((c, idx) => {
+      const pct = idx === chosen.length - 1 ? remainingPct : Math.max(1, Math.round((c.count / totalCount) * 100));
+      remainingPct = Math.max(0, remainingPct - pct);
+      return { hex: c.hex, ratio: pct, x: c.x, y: c.y };
+    });
+  }
+
+  // Generate harmonious palette of length k using anchor color (if provided) and harmony rule.
+  function generateHarmony(mode, count, anchorHex = null) {
+    const k = clamp(Math.round(count), 3, 8);
+    let baseH, baseS, baseL;
+    if (anchorHex) {
+      const rgb = parseHex(anchorHex);
+      if (rgb) {
+        const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+        baseH = hsl.h; baseS = hsl.s; baseL = hsl.l;
+      }
+    }
+    if (baseH === undefined) {
+      baseH = Math.floor(Math.random() * 360);
+      baseS = 38 + Math.floor(Math.random() * 34); // tasteful, realistic saturation
+      baseL = 36 + Math.floor(Math.random() * 22);
+    }
+
+    const activeMode = mode === 'auto'
+      ? ['analogous', 'split', 'triadic', 'complementary', 'mono'][Math.floor(Math.random() * 5)]
+      : mode;
+
+    const hues = [];
+    const sats = [];
+    const lums = [];
+
+    // Spread lightness tastefully so the palette always includes dark ink + mid accent + airy surface
+    const spreadL = (idx, total) => {
+      if (total === 1) return baseL;
+      const minL = 18 + Math.floor(Math.random() * 7);
+      const maxL = 86 + Math.floor(Math.random() * 7);
+      const t = idx / (total - 1);
+      return clamp(Math.round(minL + t * (maxL - minL) + (Math.random() - 0.5) * 6), 12, 94);
+    };
+
+    for (let i = 0; i < k; i++) {
+      const offset = i - Math.floor(k / 2);
+      if (activeMode === 'mono') {
+        hues.push(mod(baseH + (Math.random() - 0.5) * 8, 360));
+        sats.push(clamp(baseS - Math.abs(offset) * 5 + (i === 0 ? 6 : 0), 8, 76));
+        lums.push(spreadL(i, k));
+      } else if (activeMode === 'analogous') {
+        const step = Math.min(34, Math.max(18, 120 / k));
+        hues.push(mod(baseH + offset * step, 360));
+        sats.push(clamp(baseS + (Math.random() - 0.5) * 20 - (i === k - 1 ? 14 : 0), 14, 78));
+        lums.push(spreadL(i, k));
+      } else if (activeMode === 'complementary') {
+        const opp = mod(baseH + 180, 360);
+        const h = i < Math.ceil(k * 0.6) ? baseH + (i - 1) * 9 : opp + (i - Math.ceil(k * 0.6)) * 12;
+        hues.push(mod(h, 360));
+        sats.push(clamp(baseS + (i === Math.floor(k / 2) ? 10 : -8) + (Math.random() - 0.5) * 16, 12, 78));
+        lums.push(spreadL(i, k));
+      } else if (activeMode === 'split') {
+        const anchors = [baseH, mod(baseH + 150, 360), mod(baseH + 210, 360)];
+        hues.push(mod(anchors[i % 3] + Math.floor(i / 3) * 10, 360));
+        sats.push(clamp(baseS + (Math.random() - 0.5) * 18 - (i === k - 1 ? 18 : 0), 12, 78));
+        lums.push(spreadL(i, k));
+      } else { // triadic
+        const anchors = [baseH, mod(baseH + 120, 360), mod(baseH + 240, 360)];
+        hues.push(mod(anchors[i % 3] + Math.floor(i / 3) * 12, 360));
+        sats.push(clamp(baseS + (Math.random() - 0.5) * 22 - (i === k - 1 ? 16 : 0), 12, 76));
+        lums.push(spreadL(i, k));
+      }
+    }
+
+    return hues.map((h, i) => hslToHex(h, sats[i], lums[i]));
+  }
+
+  // Procedural high-taste sample photography scenes painted onto a Canvas (zero external URLs, instant offline).
+  const PRESET_SCENES = [
+    {
+      id: 'kyoto',
+      titleEn: 'Kyoto Dawn',
+      titleZh: '京都晨光',
+      defaultPalette: ['#243430', '#5A6D5E', '#B87A5A', '#DFB68E', '#F2E7D5']
+    },
+    {
+      id: 'amalfi',
+      titleEn: 'Amalfi Coast',
+      titleZh: '阿瑪菲海岸',
+      defaultPalette: ['#1B3C59', '#3D7A99', '#D6B88C', '#CE6B4F', '#F3EFE6']
+    },
+    {
+      id: 'nordic',
+      titleEn: 'Nordic Pine',
+      titleZh: '北歐松林',
+      defaultPalette: ['#1C2B27', '#355248', '#6B8575', '#C2B39B', '#ECEAE1']
+    },
+    {
+      id: 'terracotta',
+      titleEn: 'Terracotta Studio',
+      titleZh: '赤陶工坊',
+      defaultPalette: ['#3A2823', '#8C4533', '#C97B57', '#DFC0A3', '#F5EFE7']
+    }
+  ];
+
+  function drawPresetScene(canvas, id) {
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    if (id === 'kyoto') {
+      // Soft misty dawn sky over cedar silhouettes and wooden vermilion eaves
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.7);
+      sky.addColorStop(0, '#D6C7B2');
+      sky.addColorStop(0.55, '#E9CBB0');
+      sky.addColorStop(1, '#F2E7D5');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+      // Sun disc
+      ctx.fillStyle = '#F7EFE1';
+      ctx.beginPath(); ctx.arc(w * 0.68, h * 0.30, h * 0.13, 0, Math.PI * 2); ctx.fill();
+      // Distant misty ridge
+      ctx.fillStyle = '#7E8C7D';
+      ctx.beginPath(); ctx.moveTo(0, h * 0.56); ctx.quadraticCurveTo(w * 0.25, h * 0.38, w * 0.54, h * 0.52);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.60, w, h * 0.44); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      // Mid pine hills
+      ctx.fillStyle = '#536757';
+      ctx.beginPath(); ctx.moveTo(0, h * 0.66); ctx.quadraticCurveTo(w * 0.32, h * 0.52, w * 0.66, h * 0.68);
+      ctx.quadraticCurveTo(w * 0.85, h * 0.72, w, h * 0.60); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      // Terracotta torii / cedar beam accent
+      ctx.fillStyle = '#B87250';
+      ctx.fillRect(w * 0.14, h * 0.56, w * 0.30, h * 0.045);
+      ctx.fillRect(w * 0.17, h * 0.64, w * 0.24, h * 0.032);
+      ctx.fillRect(w * 0.19, h * 0.59, w * 0.032, h * 0.36);
+      ctx.fillRect(w * 0.355, h * 0.59, w * 0.032, h * 0.36);
+      // Deep foreground foliage
+      ctx.fillStyle = '#243430';
+      ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.quadraticCurveTo(w * 0.22, h * 0.70, w * 0.48, h * 0.84);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.72, w, h * 0.80); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      // Warm stone lanterns / reflections
+      ctx.fillStyle = '#DFB68E';
+      ctx.beginPath(); ctx.ellipse(w * 0.68, h * 0.78, w * 0.09, h * 0.025, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'amalfi') {
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.45);
+      sky.addColorStop(0, '#D9E5EC'); sky.addColorStop(1, '#F3EFE6');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      // Mediterranean sea bands
+      const sea = ctx.createLinearGradient(0, h * 0.42, 0, h);
+      sea.addColorStop(0, '#3D7A99'); sea.addColorStop(0.55, '#25587B'); sea.addColorStop(1, '#1B3C59');
+      ctx.fillStyle = sea; ctx.fillRect(0, h * 0.42, w, h * 0.58);
+      // Sun shimmer
+      ctx.fillStyle = 'rgba(243,239,230,0.45)';
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(w * (0.58 - i * 0.02), h * (0.48 + i * 0.055), w * (0.14 + i * 0.03), h * 0.015);
+      }
+      // Coastal cliff & limestone village blocks
+      ctx.fillStyle = '#D6B88C';
+      ctx.beginPath(); ctx.moveTo(0, h * 0.16); ctx.lineTo(w * 0.36, h * 0.28); ctx.lineTo(w * 0.48, h * 0.68);
+      ctx.lineTo(0, h * 0.76); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#CE6B4F';
+      ctx.fillRect(w * 0.06, h * 0.36, w * 0.16, h * 0.15);
+      ctx.fillRect(w * 0.20, h * 0.48, w * 0.14, h * 0.13);
+      ctx.fillStyle = '#F3EFE6';
+      ctx.fillRect(w * 0.12, h * 0.28, w * 0.11, h * 0.10);
+      ctx.fillRect(w * 0.25, h * 0.39, w * 0.11, h * 0.11);
+      // Terrace olive band
+      ctx.fillStyle = '#4B6B4F';
+      ctx.beginPath(); ctx.ellipse(w * 0.12, h * 0.62, w * 0.15, h * 0.08, -0.1, 0, Math.PI * 2); ctx.fill();
+      // White sail
+      ctx.fillStyle = '#FAF8F4';
+      ctx.beginPath(); ctx.moveTo(w * 0.76, h * 0.56); ctx.lineTo(w * 0.76, h * 0.33); ctx.lineTo(w * 0.85, h * 0.56); ctx.closePath(); ctx.fill();
+    } else if (id === 'nordic') {
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+      sky.addColorStop(0, '#DCDAD0'); sky.addColorStop(1, '#ECEAE1');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      // Quiet foggy fjord peaks
+      ctx.fillStyle = '#8FA094';
+      ctx.beginPath(); ctx.moveTo(0, h * 0.48); ctx.lineTo(w * 0.28, h * 0.24); ctx.lineTo(w * 0.56, h * 0.50);
+      ctx.lineTo(w * 0.82, h * 0.28); ctx.lineTo(w, h * 0.46); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      // Mid spruce ridge
+      ctx.fillStyle = '#536D60';
+      ctx.fillRect(0, h * 0.58, w, h * 0.42);
+      // Cabin roof (warm timber/sand contrast)
+      ctx.fillStyle = '#C2B39B';
+      ctx.fillRect(w * 0.56, h * 0.54, w * 0.17, h * 0.15);
+      ctx.fillStyle = '#355248';
+      ctx.beginPath(); ctx.moveTo(w * 0.54, h * 0.55); ctx.lineTo(w * 0.645, h * 0.45); ctx.lineTo(w * 0.75, h * 0.55); ctx.closePath(); ctx.fill();
+      // Stylized architectural pine trunks & canopies
+      const trees = [
+        [0.10, 0.28, 0.14, '#1C2B27'],
+        [0.24, 0.36, 0.13, '#2D483F'],
+        [0.40, 0.42, 0.11, '#355248'],
+        [0.86, 0.30, 0.14, '#1C2B27']
+      ];
+      for (const [tx, ty, tw, col] of trees) {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(w * tx, h * ty); ctx.lineTo(w * (tx - tw / 2), h * 0.90);
+        ctx.lineTo(w * (tx + tw / 2), h * 0.90); ctx.closePath(); ctx.fill();
+      }
+      // Misty lake reflection
+      ctx.fillStyle = '#C7CFC8';
+      ctx.fillRect(0, h * 0.78, w, h * 0.22);
+      ctx.fillStyle = '#6B8575';
+      ctx.fillRect(w * 0.08, h * 0.84, w * 0.84, h * 0.035);
+    } else {
+      // Terracotta ceramic still life with sunlit plaster wall
+      const wall = ctx.createLinearGradient(0, 0, w, h);
+      wall.addColorStop(0, '#F5EFE7'); wall.addColorStop(1, '#E6D6C2');
+      ctx.fillStyle = wall; ctx.fillRect(0, 0, w, h);
+      // Warm diagonal sun patch
+      ctx.fillStyle = '#DFC0A3';
+      ctx.beginPath(); ctx.moveTo(w * 0.42, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.72); ctx.lineTo(w * 0.22, h * 0.72); ctx.closePath(); ctx.fill();
+      // Linen table surface
+      ctx.fillStyle = '#D5BC9F';
+      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+      // Tall terracotta vessel
+      ctx.fillStyle = '#B86646';
+      ctx.beginPath(); ctx.roundRect(w * 0.24, h * 0.24, w * 0.22, h * 0.50, [w * 0.08, w * 0.08, w * 0.04, w * 0.04]); ctx.fill();
+      ctx.fillStyle = '#C97B57';
+      ctx.beginPath(); ctx.roundRect(w * 0.28, h * 0.16, w * 0.14, h * 0.11, w * 0.03); ctx.fill();
+      // Deep clay amphora bowl
+      ctx.fillStyle = '#8C4533';
+      ctx.beginPath(); ctx.ellipse(w * 0.64, h * 0.62, w * 0.18, h * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+      // Espresso shadow ellipse & accent
+      ctx.fillStyle = '#3A2823';
+      ctx.beginPath(); ctx.ellipse(w * 0.48, h * 0.79, w * 0.34, h * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+      // Plaster arch shadow
+      ctx.fillStyle = '#F7F3EC';
+      ctx.beginPath(); ctx.arc(w * 0.80, h * 0.30, h * 0.12, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function buildExports(colors, prefix = 'palette') {
+    const clean = colors.map(c => normalizeHex(c.hex) || '#000000');
+    const css = `:root {\n${clean.map((h, i) => `  --color-${i + 1}: ${h};`).join('\n')}\n}`;
+    const tailwindV4 = `@theme {\n${clean.map((h, i) => `  --color-${prefix}-${i + 1}: ${h};`).join('\n')}\n}`;
+    const scss = clean.map((h, i) => `$color-${i + 1}: ${h};`).join('\n');
+    const json = JSON.stringify({
+      name: prefix,
+      colors: colors.map((c, i) => {
+        const hex = clean[i];
+        return {
+          token: `color-${i + 1}`,
+          name: colorNameKey(hex),
+          hex,
+          rgb: formatColor(hex, 'rgb'),
+          hsl: formatColor(hex, 'hsl'),
+          oklch: formatColor(hex, 'oklch'),
+          ...(Number.isFinite(c.ratio) ? { sharePercent: c.ratio } : {})
+        };
+      })
+    }, null, 2);
+
+    const w = 1000, h = 520, sw = w / clean.length;
+    const rects = clean.map((hex, i) => {
+      const text = bestTextColor(hex);
+      const x = (i * sw).toFixed(1);
+      return `<rect x="${x}" y="0" width="${(sw + 0.5).toFixed(1)}" height="${h - 92}" fill="${hex}"/>` +
+        `<rect x="${x}" y="${h - 92}" width="${(sw + 0.5).toFixed(1)}" height="92" fill="#fffef9"/>` +
+        `<text x="${(i * sw + sw / 2).toFixed(1)}" y="${h - 50}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="22" font-weight="600" fill="#1f2421">${hex}</text>` +
+        `<text x="${(i * sw + sw / 2).toFixed(1)}" y="${h - 24}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#5e6560">${colorNameKey(hex)}</text>` +
+        `<text x="${(i * sw + sw / 2).toFixed(1)}" y="${h - 118}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="${text}" opacity="0.72">${i + 1}</text>`;
+    }).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${rects}</svg>`;
+    return { css, tailwindV4, scss, json, svg };
+  }
+
+  return {
+    clamp, rgbToHex, parseHex, normalizeHex, rgbToHsl, hslToRgb, hslToHex,
+    rgbToOklab, rgbToOklch, relativeLuminance, contrastRatio, bestTextColor,
+    wcagGrade, simulateCvd, formatColor, colorNameKey,
+    extractFromPixels, generateHarmony, PRESET_SCENES, drawPresetScene, buildExports
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = ColorLab;
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'palette-extract.language';
+const STATE_KEY = 'palette-extract.state';
+const SAVED_KEY = 'palette-extract.saved';
+const MAX_HISTORY = 40;
+const MAX_SAVED = 48;
+
+const language = el('language');
+const helpDialog = el('helpDialog');
+const exportDialog = el('exportDialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function showToast(message, durationMs = 1800) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(message ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+// Release header: v001 · Beta · by TaiOne (plain text, non-clickable)
+el('version').textContent = RELEASE + ' · Beta · by TaiOne';
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:palette-extract:v002:' + LANG_KEY)); } catch {}
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function t(key) {
+  const lang = currentLang();
+  return messages[lang]?.[key] ?? messages.en[key] ?? '';
+}
+
+function colorLabel(hex) {
+  const key = ColorLab.colorNameKey(hex);
+  const lang = currentLang();
+  const table = COLOR_FAMILY_NAMES[lang] || COLOR_FAMILY_NAMES.en;
+  return table[key] || COLOR_FAMILY_NAMES.en[key] || key;
+}
+
+// Safe JSON storage helpers (self-heal on corrupt saved data)
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem('archive:palette-extract:v002:' + key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch {
+    try { localStorage.removeItem('archive:palette-extract:v002:' + key); } catch {}
+    return fallback;
+  }
+}
+
+function writeJson(key, value) {
+  try {
+    localStorage.setItem('archive:palette-extract:v002:' + key, JSON.stringify(value));
+  } catch {}
+}
+
+// App State
+let state = {
+  colors: [],       // [{ hex, locked, ratio, x, y }]
+  activeIdx: 0,
+  harmony: 'auto',
+  format: 'hex',
+  cvd: 'none',
+  fgIdx: 0,
+  bgIdx: 4,
+  presetId: 'kyoto',
+  hasCustomImage: false,
+  photoHidden: false,
+  exportFmt: 'css'
+};
+
+let savedPalettes = [];
+let historyPast = [];
+let historyFuture = [];
+let sessionModified = false;
+let sampleBuffer = null; // { data: Uint8ClampedArray, width, height } of downsampled image (<= 320px)
+let draggingPinIdx = -1;
+
+// Required by site.js update guard
+function hasSessionEdits() {
+  return sessionModified;
+}
+
+function cloneColors(list) {
+  return list.map(c => ({
+    hex: ColorLab.normalizeHex(c.hex) || '#243430',
+    locked: Boolean(c.locked),
+    ratio: Number.isFinite(c.ratio) ? c.ratio : null,
+    x: Number.isFinite(c.x) ? ColorLab.clamp(c.x, 0.02, 0.98) : null,
+    y: Number.isFinite(c.y) ? ColorLab.clamp(c.y, 0.02, 0.98) : null
+  }));
+}
+
+function sanitizeColors(list) {
+  if (!Array.isArray(list)) return null;
+  const cleaned = list
+    .map(item => {
+      if (typeof item === 'string') {
+        const hex = ColorLab.normalizeHex(item);
+        return hex ? { hex, locked: false, ratio: null, x: null, y: null } : null;
+      }
+      const hex = ColorLab.normalizeHex(item?.hex);
+      if (!hex) return null;
+      return {
+        hex,
+        locked: Boolean(item.locked),
+        ratio: Number.isFinite(item.ratio) ? ColorLab.clamp(Math.round(item.ratio), 0, 100) : null,
+        x: Number.isFinite(item.x) ? ColorLab.clamp(item.x, 0.02, 0.98) : null,
+        y: Number.isFinite(item.y) ? ColorLab.clamp(item.y, 0.02, 0.98) : null
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 8);
+  return cleaned.length >= 3 ? cleaned : null;
+}
+
+function sanitizeSaved(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map(item => {
+      const colors = sanitizeColors(item?.colors);
+      if (!colors) return null;
+      const name = typeof item.name === 'string' && item.name.trim() ? item.name.trim().slice(0, 60) : t('defaultPaletteName');
+      return {
+        id: typeof item.id === 'string' && item.id ? item.id : ('p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        name,
+        colors: colors.map(c => c.hex),
+        createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString()
+      };
+    })
+    .filter(Boolean)
+    .slice(0, MAX_SAVED);
+}
+
+function pushUndo() {
+  historyPast.push(cloneColors(state.colors));
+  if (historyPast.length > MAX_HISTORY) historyPast.shift();
+  historyFuture = [];
+  sessionModified = true;
+}
+
+function persistState() {
+  writeJson(STATE_KEY, {
+    colors: state.colors,
+    harmony: state.harmony,
+    format: state.format,
+    cvd: state.cvd,
+    fgIdx: state.fgIdx,
+    bgIdx: state.bgIdx,
+    presetId: state.presetId,
+    photoHidden: state.photoHidden
+  });
+}
+
+function parseHashPalette() {
+  if (typeof location === 'undefined' || !location.hash) return null;
+  const match = location.hash.match(/#c=([0-9a-fA-F-]{11,})/);
+  if (!match) return null;
+  const parts = match[1].split('-').map(p => ColorLab.normalizeHex(p)).filter(Boolean).slice(0, 8);
+  return parts.length >= 3 ? parts.map(hex => ({ hex, locked: false, ratio: null, x: null, y: null })) : null;
+}
+
+function pickBestPairIndices(colors) {
+  let bestFg = 0, bestBg = colors.length - 1, bestRatio = 0;
+  for (let i = 0; i < colors.length; i++) {
+    for (let j = 0; j < colors.length; j++) {
+      if (i === j) continue;
+      const r = ColorLab.contrastRatio(colors[i].hex, colors[j].hex);
+      if (r > bestRatio) { bestRatio = r; bestFg = i; bestBg = j; }
+    }
+  }
+  return [bestFg, bestBg];
+}
+
+// Inline SVG icon helper (1.75px rounded strokes, zero emojis)
+function makeSvg(pathD) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'ico');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', pathD);
+  svg.append(p);
+  return svg;
+}
+
+const ICONS = {
+  lock: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',
+  unlock: 'M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5z',
+  copy: 'M9 9h11v11H9zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
+  prev: 'M15 18l-6-6 6-6',
+  next: 'M9 18l6-6-6-6',
+  trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
+  picker: 'M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z'
+};
+
+// Copy helper with graceful fallback
+async function copyText(text, successMsg) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg || (t('copied') + ': ' + text));
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    showToast(ok ? (successMsg || (t('copied') + ': ' + text)) : t('copyFailed'));
+    return ok;
+  } catch {
+    showToast(t('copyFailed'));
+    return false;
+  }
+}
+
+// Downsample canvas pixel buffer (iOS Safari safe: max 320px for extraction)
+function captureSampleBuffer(sourceCanvas) {
+  const maxDim = 320;
+  const sw = sourceCanvas.width, sh = sourceCanvas.height;
+  if (!sw || !sh) return null;
+  const scale = Math.min(1, maxDim / Math.max(sw, sh));
+  const dw = Math.max(1, Math.round(sw * scale));
+  const dh = Math.max(1, Math.round(sh * scale));
+  const off = document.createElement('canvas');
+  off.width = dw;
+  off.height = dh;
+  const ctx = off.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(sourceCanvas, 0, 0, dw, dh);
+  try {
+    const img = ctx.getImageData(0, 0, dw, dh);
+    return { data: img.data, width: dw, height: dh };
+  } catch {
+    return null;
+  }
+}
+
+function sampleHexAt(normX, normY) {
+  if (!sampleBuffer) return null;
+  const x = ColorLab.clamp(Math.round(normX * (sampleBuffer.width - 1)), 0, sampleBuffer.width - 1);
+  const y = ColorLab.clamp(Math.round(normY * (sampleBuffer.height - 1)), 0, sampleBuffer.height - 1);
+  const i = (y * sampleBuffer.width + x) * 4;
+  return ColorLab.rgbToHex(sampleBuffer.data[i], sampleBuffer.data[i + 1], sampleBuffer.data[i + 2]);
+}
+
+function extractPaletteFromBuffer(recordUndo = true) {
+  if (!sampleBuffer) return;
+  const targetCount = Number(el('colorCount').value) || state.colors.length || 5;
+  const lockedHexes = state.colors.slice(0, targetCount).filter(c => c.locked).map(c => c.hex);
+  const extracted = ColorLab.extractFromPixels(sampleBuffer.data, sampleBuffer.width, sampleBuffer.height, targetCount, lockedHexes);
+
+  if (recordUndo && state.colors.length) pushUndo();
+  const next = [];
+  let eIdx = 0;
+  for (let i = 0; i < targetCount; i++) {
+    const existing = state.colors[i];
+    if (existing && existing.locked) {
+      next.push({ ...existing });
+    } else if (eIdx < extracted.length) {
+      const p = extracted[eIdx++];
+      next.push({ hex: p.hex, locked: false, ratio: p.ratio, x: p.x, y: p.y });
+    } else {
+      next.push({ hex: ColorLab.generateHarmony(state.harmony, 1)[0], locked: false, ratio: null, x: 0.5, y: 0.5 });
+    }
+  }
+  state.colors = next;
+  state.activeIdx = Math.min(state.activeIdx, next.length - 1);
+  const [fg, bg] = pickBestPairIndices(next);
+  state.fgIdx = fg;
+  state.bgIdx = bg;
+  persistState();
+  renderAll();
+}
+
+function loadPreset(presetId, extract = true, recordUndo = true) {
+  const preset = ColorLab.PRESET_SCENES.find(p => p.id === presetId) || ColorLab.PRESET_SCENES[0];
+  state.presetId = preset.id;
+  state.hasCustomImage = false;
+  const canvas = el('sourceCanvas');
+  canvas.width = 640;
+  canvas.height = 360;
+  ColorLab.drawPresetScene(canvas, preset.id);
+  sampleBuffer = captureSampleBuffer(canvas);
+  if (extract && sampleBuffer) {
+    extractPaletteFromBuffer(recordUndo);
+  } else {
+    renderPresets();
+    renderPins();
+  }
+}
+
+function loadImageFile(file) {
+  if (!file || !/^image\//i.test(file.type || '')) {
+    showToast(t('imageFailed'));
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    try {
+      // iOS Safari memory guard: cap visible preview canvas at 960px max edge
+      const maxPreview = 960;
+      const nw = img.naturalWidth || img.width;
+      const nh = img.naturalHeight || img.height;
+      if (!nw || !nh) throw Error('empty');
+      const scale = Math.min(1, maxPreview / Math.max(nw, nh));
+      const canvas = el('sourceCanvas');
+      canvas.width = Math.max(1, Math.round(nw * scale));
+      canvas.height = Math.max(1, Math.round(nh * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      sampleBuffer = captureSampleBuffer(canvas);
+      state.hasCustomImage = true;
+      state.photoHidden = false;
+      extractPaletteFromBuffer(true);
+    } catch {
+      showToast(t('imageFailed'));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showToast(t('imageFailed'));
+  };
+  img.setAttribute('src', url);
+}
+
+// Harmony generation
+function regeneratePalette() {
+  const lockedSlots = state.colors.filter(c => c.locked);
+  if (lockedSlots.length === state.colors.length) {
+    showToast(t('allLocked'));
+    return;
+  }
+  pushUndo();
+  const anchor = lockedSlots.length ? lockedSlots[0].hex : null;
+  const fresh = ColorLab.generateHarmony(state.harmony, state.colors.length, anchor);
+  let fi = 0;
+  state.colors = state.colors.map(c => {
+    if (c.locked) return { ...c };
+    const hex = fresh[fi++] || ColorLab.generateHarmony('auto', 1)[0];
+    return { hex, locked: false, ratio: null, x: null, y: null };
+  });
+  const [fg, bg] = pickBestPairIndices(state.colors);
+  state.fgIdx = fg;
+  state.bgIdx = bg;
+  persistState();
+  renderAll();
+}
+
+function resizePalette(newCount) {
+  const target = ColorLab.clamp(Number(newCount) || 5, 3, 8);
+  if (target === state.colors.length) return;
+  pushUndo();
+  if (target < state.colors.length) {
+    state.colors = state.colors.slice(0, target);
+  } else {
+    const anchor = state.colors[0]?.hex || null;
+    const extra = ColorLab.generateHarmony(state.harmony, target, anchor);
+    while (state.colors.length < target) {
+      const idx = state.colors.length;
+      state.colors.push({ hex: extra[idx] || '#7B8C82', locked: false, ratio: null, x: null, y: null });
+    }
+  }
+  state.activeIdx = Math.min(state.activeIdx, state.colors.length - 1);
+  state.fgIdx = Math.min(state.fgIdx, state.colors.length - 1);
+  state.bgIdx = Math.min(state.bgIdx, state.colors.length - 1);
+  if (state.fgIdx === state.bgIdx) state.bgIdx = (state.fgIdx + 1) % state.colors.length;
+  persistState();
+  renderAll();
+}
+
+function swapSwatches(i, j) {
+  if (i < 0 || j < 0 || i >= state.colors.length || j >= state.colors.length || i === j) return;
+  pushUndo();
+  const tmp = state.colors[i];
+  state.colors[i] = state.colors[j];
+  state.colors[j] = tmp;
+  state.activeIdx = j;
+  persistState();
+  renderAll();
+}
+
+function removeSwatch(idx) {
+  if (state.colors.length <= 3) return;
+  pushUndo();
+  state.colors.splice(idx, 1);
+  state.activeIdx = Math.min(state.activeIdx, state.colors.length - 1);
+  state.fgIdx = Math.min(state.fgIdx, state.colors.length - 1);
+  state.bgIdx = Math.min(state.bgIdx, state.colors.length - 1);
+  if (state.fgIdx === state.bgIdx) state.bgIdx = (state.fgIdx + 1) % state.colors.length;
+  persistState();
+  renderAll();
+}
+
+// Rendering
+function renderPalette() {
+  const stage = el('paletteStage');
+  stage.style.setProperty('--swatch-count', String(state.colors.length));
+  stage.replaceChildren();
+
+  const ratioStrip = el('ratioStrip');
+  const hasRatios = state.colors.every(c => Number.isFinite(c.ratio) && c.ratio > 0);
+  ratioStrip.hidden = !hasRatios;
+  ratioStrip.replaceChildren();
+
+  state.colors.forEach((swatch, idx) => {
+    const shownHex = ColorLab.simulateCvd(swatch.hex, state.cvd);
+    const ink = ColorLab.bestTextColor(shownHex);
+    const card = document.createElement('div');
+    card.className = 'swatch' + (idx === state.activeIdx ? ' is-active' : '');
+    card.style.backgroundColor = shownHex;
+    card.style.color = ink;
+    card.setAttribute('data-idx', String(idx));
+    card.onclick = e => {
+      if (e.target.closest('button, input')) return;
+      state.activeIdx = idx;
+      renderPalette();
+      renderPins();
+    };
+
+    const top = document.createElement('div');
+    top.className = 'swatch-top';
+
+    const lockBtn = document.createElement('button');
+    lockBtn.type = 'button';
+    lockBtn.className = 'swatch-btn' + (swatch.locked ? ' locked' : '');
+    lockBtn.setAttribute('aria-label', swatch.locked ? t('unlock') : t('lock'));
+    lockBtn.setAttribute('aria-pressed', String(swatch.locked));
+    lockBtn.title = swatch.locked ? t('unlock') : t('lock');
+    lockBtn.append(makeSvg(swatch.locked ? ICONS.lock : ICONS.unlock));
+    lockBtn.onclick = () => {
+      pushUndo();
+      state.colors[idx].locked = !state.colors[idx].locked;
+      persistState();
+      renderPalette();
+    };
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'swatch-btn';
+    copyBtn.setAttribute('aria-label', t('copy'));
+    copyBtn.title = t('copy');
+    copyBtn.append(makeSvg(ICONS.copy));
+    copyBtn.onclick = () => copyText(ColorLab.formatColor(swatch.hex, state.format));
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'swatch-btn';
+    prevBtn.setAttribute('aria-label', t('movePrev'));
+    prevBtn.title = t('movePrev');
+    prevBtn.disabled = idx === 0;
+    prevBtn.append(makeSvg(ICONS.prev));
+    prevBtn.onclick = () => swapSwatches(idx, idx - 1);
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'swatch-btn';
+    nextBtn.setAttribute('aria-label', t('moveNext'));
+    nextBtn.title = t('moveNext');
+    nextBtn.disabled = idx === state.colors.length - 1;
+    nextBtn.append(makeSvg(ICONS.next));
+    nextBtn.onclick = () => swapSwatches(idx, idx + 1);
+
+    top.append(lockBtn, copyBtn, prevBtn, nextBtn);
+    if (state.colors.length > 3) {
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'swatch-btn';
+      rmBtn.setAttribute('aria-label', t('removeColor'));
+      rmBtn.title = t('removeColor');
+      rmBtn.append(makeSvg(ICONS.trash));
+      rmBtn.onclick = () => removeSwatch(idx);
+      top.append(rmBtn);
+    }
+
+    const center = document.createElement('div');
+    center.className = 'swatch-center';
+
+    const badge = document.createElement('span');
+    badge.className = 'swatch-index';
+    badge.textContent = String(idx + 1);
+
+    const formatted = ColorLab.formatColor(swatch.hex, state.format);
+    const codeBtn = document.createElement('button');
+    codeBtn.type = 'button';
+    codeBtn.className = 'swatch-code-btn';
+    codeBtn.dir = 'ltr';
+    codeBtn.textContent = formatted;
+    codeBtn.title = t('copy');
+    codeBtn.onclick = () => copyText(formatted);
+
+    const name = document.createElement('span');
+    name.className = 'swatch-name';
+    name.textContent = colorLabel(swatch.hex);
+
+    const meta = document.createElement('span');
+    meta.className = 'swatch-meta';
+    meta.dir = 'ltr';
+    const metaParts = [];
+    if (Number.isFinite(swatch.ratio) && swatch.ratio > 0) metaParts.push(swatch.ratio + '%');
+    if (state.cvd !== 'none') metaParts.push('→ ' + shownHex);
+    meta.textContent = metaParts.join(' · ');
+
+    center.append(badge, codeBtn, name);
+    if (metaParts.length) center.append(meta);
+
+    const bottom = document.createElement('div');
+    bottom.className = 'swatch-bottom';
+
+    const pickerWrap = document.createElement('span');
+    pickerWrap.className = 'swatch-picker-wrap';
+    const pickerLabel = document.createElement('label');
+    pickerLabel.className = 'swatch-btn swatch-picker-label';
+    pickerLabel.setAttribute('aria-label', t('editColor'));
+    pickerLabel.title = t('editColor');
+    pickerLabel.onclick = e => e.stopPropagation();
+    pickerLabel.append(makeSvg(ICONS.picker));
+    const colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.className = 'swatch-color-input';
+    colorInput.value = swatch.hex.toLowerCase();
+    colorInput.setAttribute('aria-label', t('editColor') + ' ' + (idx + 1));
+    colorInput.onclick = e => e.stopPropagation();
+    let pushedForDrag = false;
+    colorInput.oninput = () => {
+      if (!pushedForDrag) { pushUndo(); pushedForDrag = true; }
+      const hex = ColorLab.normalizeHex(colorInput.value);
+      if (!hex) return;
+      state.colors[idx].hex = hex;
+      state.colors[idx].ratio = null;
+      state.activeIdx = idx;
+      card.style.backgroundColor = ColorLab.simulateCvd(hex, state.cvd);
+      card.style.color = ColorLab.bestTextColor(ColorLab.simulateCvd(hex, state.cvd));
+      codeBtn.textContent = ColorLab.formatColor(hex, state.format);
+      hexEdit.value = hex;
+      name.textContent = colorLabel(hex);
+      renderContrast();
+      renderPins();
+    };
+    colorInput.onchange = () => {
+      pushedForDrag = false;
+      persistState();
+      renderAll();
+    };
+    pickerLabel.append(colorInput);
+    pickerWrap.append(pickerLabel);
+
+    const hexEdit = document.createElement('input');
+    hexEdit.type = 'text';
+    hexEdit.className = 'swatch-hex-edit';
+    hexEdit.dir = 'ltr';
+    hexEdit.maxLength = 7;
+    hexEdit.value = swatch.hex;
+    hexEdit.setAttribute('aria-label', 'HEX ' + (idx + 1));
+    hexEdit.onchange = () => {
+      const valid = ColorLab.normalizeHex(hexEdit.value);
+      if (valid) {
+        pushUndo();
+        state.colors[idx].hex = valid;
+        state.colors[idx].ratio = null;
+        state.activeIdx = idx;
+        persistState();
+        renderAll();
+      } else {
+        hexEdit.value = swatch.hex;
+      }
+    };
+
+    bottom.append(pickerWrap, hexEdit);
+    card.append(top, center, bottom);
+    stage.append(card);
+
+    if (hasRatios) {
+      const seg = document.createElement('div');
+      seg.className = 'ratio-seg';
+      seg.style.width = swatch.ratio + '%';
+      seg.style.backgroundColor = shownHex;
+      ratioStrip.append(seg);
+    }
+  });
+
+  el('colorCount').value = String(state.colors.length);
+  el('harmony').value = state.harmony;
+  el('colorFormat').value = state.format;
+  el('cvdMode').value = state.cvd;
+  el('undoBtn').disabled = historyPast.length === 0;
+  el('redoBtn').disabled = historyFuture.length === 0;
+}
+
+function renderPresets() {
+  const list = el('presetList');
+  list.replaceChildren();
+  const titleMap = {
+    kyoto: 'presetKyoto',
+    amalfi: 'presetAmalfi',
+    nordic: 'presetNordic',
+    terracotta: 'presetTerracotta'
+  };
+  for (const preset of ColorLab.PRESET_SCENES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-btn' + (!state.hasCustomImage && state.presetId === preset.id ? ' active' : '');
+    const bar = document.createElement('div');
+    bar.className = 'preset-mini-bar';
+    for (const hex of preset.defaultPalette) {
+      const sp = document.createElement('span');
+      sp.style.backgroundColor = hex;
+      bar.append(sp);
+    }
+    const label = document.createElement('small');
+    label.textContent = t(titleMap[preset.id]);
+    btn.append(bar, label);
+    btn.onclick = () => loadPreset(preset.id, true, true);
+    list.append(btn);
+  }
+}
+
+function renderPins() {
+  const layer = el('pinLayer');
+  layer.replaceChildren();
+  const photoArea = el('photoArea');
+  photoArea.hidden = state.photoHidden;
+  el('togglePhotoBtn').textContent = state.photoHidden ? t('sourceTitle') : t('removePhoto');
+  if (state.photoHidden || !sampleBuffer) return;
+
+  state.colors.forEach((swatch, idx) => {
+    if (!Number.isFinite(swatch.x) || !Number.isFinite(swatch.y)) return;
+    const pin = document.createElement('button');
+    pin.type = 'button';
+    pin.className = 'pin' + (idx === state.activeIdx ? ' is-active' : '');
+    pin.style.left = (swatch.x * 100) + '%';
+    pin.style.top = (swatch.y * 100) + '%';
+    pin.style.backgroundColor = swatch.hex;
+    pin.style.color = ColorLab.bestTextColor(swatch.hex);
+    pin.textContent = String(idx + 1);
+    pin.setAttribute('aria-label', t('colorPrefix') + ' ' + (idx + 1) + ' ' + swatch.hex);
+    pin.onpointerdown = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      pushUndo();
+      draggingPinIdx = idx;
+      state.activeIdx = idx;
+      pin.setPointerCapture?.(e.pointerId);
+      updatePinFromClient(e.clientX, e.clientY, idx);
+    };
+    pin.onpointermove = e => {
+      if (draggingPinIdx !== idx) return;
+      updatePinFromClient(e.clientX, e.clientY, idx);
+    };
+    pin.onpointerup = () => {
+      if (draggingPinIdx === idx) {
+        draggingPinIdx = -1;
+        persistState();
+        renderAll();
+      }
+    };
+    pin.onpointercancel = () => { draggingPinIdx = -1; };
+    layer.append(pin);
+  });
+}
+
+function updatePinFromClient(clientX, clientY, idx) {
+  const rect = el('sourceCanvas').getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const nx = ColorLab.clamp((clientX - rect.left) / rect.width, 0.01, 0.99);
+  const ny = ColorLab.clamp((clientY - rect.top) / rect.height, 0.01, 0.99);
+  const hex = sampleHexAt(nx, ny);
+  if (!hex) return;
+  state.colors[idx].x = nx;
+  state.colors[idx].y = ny;
+  state.colors[idx].hex = hex;
+  renderPalette();
+  renderContrast();
+  renderPins();
+}
+
+function renderContrast() {
+  const fgSel = el('fgSelect');
+  const bgSel = el('bgSelect');
+  fgSel.replaceChildren();
+  bgSel.replaceChildren();
+  state.colors.forEach((c, i) => {
+    const label = `${i + 1}. ${c.hex}`;
+    fgSel.add(new Option(label, String(i)));
+    bgSel.add(new Option(label, String(i)));
+  });
+  state.fgIdx = ColorLab.clamp(state.fgIdx, 0, state.colors.length - 1);
+  state.bgIdx = ColorLab.clamp(state.bgIdx, 0, state.colors.length - 1);
+  fgSel.value = String(state.fgIdx);
+  bgSel.value = String(state.bgIdx);
+
+  const fgHex = ColorLab.simulateCvd(state.colors[state.fgIdx].hex, state.cvd);
+  const bgHex = ColorLab.simulateCvd(state.colors[state.bgIdx].hex, state.cvd);
+  const ratio = ColorLab.contrastRatio(fgHex, bgHex);
+  const grade = ColorLab.wcagGrade(ratio);
+
+  const preview = el('contrastPreview');
+  preview.style.backgroundColor = bgHex;
+  preview.style.color = fgHex;
+  el('contrastRatio').textContent = ratio.toFixed(2) + ' : 1';
+  el('contrastSummary').textContent = grade === 'Fail' ? t('fail') : grade;
+
+  const badges = el('wcagBadges');
+  badges.replaceChildren();
+  const checks = [
+    [t('aaNormal'), ratio >= 4.5],
+    [t('aaLarge'), ratio >= 3.0],
+    [t('aaaNormal'), ratio >= 7.0],
+    [t('aaaLarge'), ratio >= 4.5]
+  ];
+  for (const [label, ok] of checks) {
+    const box = document.createElement('div');
+    box.className = 'wcag-badge ' + (ok ? 'ok' : 'bad');
+    const sm = document.createElement('small');
+    sm.textContent = label;
+    const st = document.createElement('strong');
+    st.textContent = ok ? t('pass') : t('fail');
+    box.append(sm, st);
+    badges.append(box);
+  }
+
+  // Matrix (colors x colors)
+  const matrix = el('contrastMatrix');
+  const n = state.colors.length;
+  matrix.style.gridTemplateColumns = `28px repeat(${n}, minmax(34px, 1fr))`;
+  matrix.replaceChildren();
+  const corner = document.createElement('span');
+  matrix.append(corner);
+  state.colors.forEach(c => {
+    const head = document.createElement('span');
+    head.className = 'matrix-head';
+    head.style.backgroundColor = ColorLab.simulateCvd(c.hex, state.cvd);
+    head.title = c.hex;
+    matrix.append(head);
+  });
+  state.colors.forEach((rowC, rIdx) => {
+    const rh = document.createElement('span');
+    rh.className = 'matrix-head';
+    rh.style.backgroundColor = ColorLab.simulateCvd(rowC.hex, state.cvd);
+    rh.title = rowC.hex;
+    matrix.append(rh);
+    state.colors.forEach((colC, cIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const rHex = ColorLab.simulateCvd(rowC.hex, state.cvd);
+      const cHex = ColorLab.simulateCvd(colC.hex, state.cvd);
+      const rt = ColorLab.contrastRatio(rHex, cHex);
+      const g = ColorLab.wcagGrade(rt);
+      btn.className = 'matrix-cell' + (rIdx === cIdx ? ' diag' : '');
+      btn.style.backgroundColor = cHex;
+      btn.style.color = rHex;
+      btn.textContent = rIdx === cIdx ? '·' : (g === 'Fail' ? rt.toFixed(1) : g);
+      btn.title = `${rowC.hex} / ${colC.hex}: ${rt.toFixed(2)}:1`;
+      btn.disabled = rIdx === cIdx;
+      btn.onclick = () => {
+        state.fgIdx = rIdx;
+        state.bgIdx = cIdx;
+        persistState();
+        renderContrast();
+      };
+      matrix.append(btn);
+    });
+  });
+}
+
+function renderSaved() {
+  const list = el('savedList');
+  list.replaceChildren();
+  if (!savedPalettes.length) {
+    const empty = document.createElement('p');
+    empty.className = 'saved-empty';
+    empty.textContent = t('savedEmpty');
+    list.append(empty);
+    return;
+  }
+  savedPalettes.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'saved-item';
+    const bar = document.createElement('div');
+    bar.className = 'saved-bar';
+    item.colors.forEach(hex => {
+      const sp = document.createElement('span');
+      sp.style.backgroundColor = hex;
+      bar.append(sp);
+    });
+    const foot = document.createElement('div');
+    foot.className = 'saved-item-foot';
+    const title = document.createElement('strong');
+    title.textContent = item.name;
+    const btns = document.createElement('div');
+    btns.className = 'saved-item-btns';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn-small';
+    loadBtn.textContent = t('loadSaved');
+    loadBtn.onclick = () => {
+      pushUndo();
+      state.colors = item.colors.map(hex => ({ hex, locked: false, ratio: null, x: null, y: null }));
+      const [fg, bg] = pickBestPairIndices(state.colors);
+      state.fgIdx = fg;
+      state.bgIdx = bg;
+      state.activeIdx = 0;
+      persistState();
+      renderAll();
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-small';
+    delBtn.textContent = t('deleteSaved');
+    delBtn.onclick = () => {
+      savedPalettes = savedPalettes.filter(p => p.id !== item.id);
+      writeJson(SAVED_KEY, savedPalettes);
+      renderSaved();
+      showToast(t('deletedToast'));
+    };
+
+    btns.append(loadBtn, delBtn);
+    foot.append(title, btns);
+    card.append(bar, foot);
+    list.append(card);
+  });
+}
+
+function getExportCode() {
+  const bundle = ColorLab.buildExports(state.colors, 'palette');
+  if (state.exportFmt === 'tailwind') return bundle.tailwindV4;
+  if (state.exportFmt === 'scss') return bundle.scss;
+  if (state.exportFmt === 'json') return bundle.json;
+  if (state.exportFmt === 'svg') return bundle.svg;
+  return bundle.css;
+}
+
+function renderExportDialog() {
+  for (const btn of document.querySelectorAll('#exportTabs .tab-btn')) {
+    const active = btn.dataset.fmt === state.exportFmt;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  }
+  el('exportCode').textContent = getExportCode();
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadPngCard() {
+  const w = 1600, h = 900;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fffef9';
+  ctx.fillRect(0, 0, w, h);
+
+  const pad = 64;
+  const topY = 124;
+  const barH = 560;
+  const gap = 16;
+  const n = state.colors.length;
+  const sw = (w - pad * 2 - gap * (n - 1)) / n;
+
+  ctx.fillStyle = '#1f2421';
+  ctx.font = '700 36px system-ui, sans-serif';
+  ctx.fillText(t('appTitle'), pad, 82);
+  ctx.fillStyle = '#656c67';
+  ctx.font = '400 22px ui-monospace, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(RELEASE + ' · by TaiOne', w - pad, 82);
+  ctx.textAlign = 'left';
+
+  state.colors.forEach((s, i) => {
+    const x = pad + i * (sw + gap);
+    ctx.fillStyle = s.hex;
+    ctx.beginPath();
+    ctx.roundRect(x, topY, sw, barH, 18);
+    ctx.fill();
+
+    ctx.fillStyle = '#1f2421';
+    ctx.font = '700 26px ui-monospace, monospace';
+    ctx.fillText(s.hex, x + 6, topY + barH + 54);
+    ctx.fillStyle = '#5a615c';
+    ctx.font = '500 20px system-ui, sans-serif';
+    ctx.fillText(colorLabel(s.hex) + (Number.isFinite(s.ratio) ? ` · ${s.ratio}%` : ''), x + 6, topY + barH + 90);
+  });
+
+  c.toBlob(blob => {
+    if (blob) downloadBlob(blob, 'palette-studio.png');
+  }, 'image/png');
+}
+
+function renderAll() {
+  renderPalette();
+  renderPresets();
+  renderPins();
+  renderContrast();
+  renderSaved();
+  if (exportDialog.open) renderExportDialog();
+}
+
+function translate() {
+  const code = currentLang();
+  const words = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = words.appTitle;
+  language.options[0].textContent = words.auto;
+  language.value = choice || 'auto';
+  for (const [id, key] of [
+    ['language', 'language'], ['help', 'help'], ['close', 'close'],
+    ['closeExport', 'close'], ['undoBtn', 'undo'], ['redoBtn', 'redo'],
+    ['swapBtn', 'swapColors']
+  ]) {
+    const node = el(id);
+    if (node) {
+      node.setAttribute('aria-label', words[key]);
+      if (node.hasAttribute('title')) node.title = words[key];
+    }
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = words[node.dataset.text] || messages.en[node.dataset.text] || '';
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const params = new URLSearchParams({ app: 'palette-extract', v: RELEASE, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  if (state.colors.length) renderAll();
+}
+
+// Wire controls
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:palette-extract:v002:' + LANG_KEY, choice);
+    else localStorage.removeItem('archive:palette-extract:v002:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+el('help').onclick = () => helpDialog.showModal();
+el('generate').onclick = regeneratePalette;
+el('uploadBtn').onclick = () => el('fileInput').click();
+el('fileInput').onchange = e => {
+  const file = e.target.files?.[0];
+  if (file) loadImageFile(file);
+  e.target.value = '';
+};
+
+el('harmony').onchange = e => {
+  state.harmony = e.target.value;
+  persistState();
+  regeneratePalette();
+};
+el('colorCount').onchange = e => {
+  const next = Number(e.target.value);
+  if (sampleBuffer && !state.photoHidden) {
+    extractPaletteFromBuffer(true);
+  } else {
+    resizePalette(next);
+  }
+};
+el('colorFormat').onchange = e => {
+  state.format = e.target.value;
+  persistState();
+  renderPalette();
+};
+el('cvdMode').onchange = e => {
+  state.cvd = e.target.value;
+  persistState();
+  renderPalette();
+  renderContrast();
+};
+
+el('undoBtn').onclick = () => {
+  if (!historyPast.length) return;
+  historyFuture.push(cloneColors(state.colors));
+  state.colors = historyPast.pop();
+  state.activeIdx = Math.min(state.activeIdx, state.colors.length - 1);
+  persistState();
+  renderAll();
+};
+el('redoBtn').onclick = () => {
+  if (!historyFuture.length) return;
+  historyPast.push(cloneColors(state.colors));
+  state.colors = historyFuture.pop();
+  state.activeIdx = Math.min(state.activeIdx, state.colors.length - 1);
+  persistState();
+  renderAll();
+};
+
+el('saveBtn').onclick = () => {
+  const label = state.hasCustomImage
+    ? t('defaultPaletteName') + ' #' + (savedPalettes.length + 1)
+    : t({ kyoto: 'presetKyoto', amalfi: 'presetAmalfi', nordic: 'presetNordic', terracotta: 'presetTerracotta' }[state.presetId] || 'defaultPaletteName') + ' · ' + (savedPalettes.length + 1);
+  savedPalettes.unshift({
+    id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    name: label,
+    colors: state.colors.map(c => c.hex),
+    createdAt: new Date().toISOString()
+  });
+  savedPalettes = savedPalettes.slice(0, MAX_SAVED);
+  writeJson(SAVED_KEY, savedPalettes);
+  renderSaved();
+  showToast(t('savedToast'));
+};
+
+el('shareBtn').onclick = () => {
+  const hexes = state.colors.map(c => c.hex.slice(1).toLowerCase()).join('-');
+  const shareUrl = location.origin !== 'null'
+    ? location.origin + location.pathname + '#c=' + hexes
+    : '#c=' + hexes;
+  if (location.protocol !== 'file:') {
+    try { history.replaceState(null, '', location.pathname + location.search + '#c=' + hexes); } catch {}
+  }
+  copyText(shareUrl, t('shareCopied'));
+};
+
+el('exportBtn').onclick = () => {
+  renderExportDialog();
+  exportDialog.showModal();
+};
+for (const btn of document.querySelectorAll('#exportTabs .tab-btn')) {
+  btn.onclick = () => {
+    state.exportFmt = btn.dataset.fmt;
+    persistState();
+    renderExportDialog();
+  };
+}
+el('copyExportBtn').onclick = () => copyText(getExportCode());
+el('downloadSvgBtn').onclick = () => {
+  const svg = ColorLab.buildExports(state.colors, 'palette').svg;
+  downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'palette-studio.svg');
+};
+el('downloadPngBtn').onclick = downloadPngCard;
+
+el('fgSelect').onchange = e => {
+  state.fgIdx = Number(e.target.value) || 0;
+  persistState();
+  renderContrast();
+};
+el('bgSelect').onchange = e => {
+  state.bgIdx = Number(e.target.value) || 0;
+  persistState();
+  renderContrast();
+};
+el('swapBtn').onclick = () => {
+  const tmp = state.fgIdx;
+  state.fgIdx = state.bgIdx;
+  state.bgIdx = tmp;
+  persistState();
+  renderContrast();
+};
+
+el('reextractBtn').onclick = () => {
+  if (!sampleBuffer) loadPreset(state.presetId, true, true);
+  else extractPaletteFromBuffer(true);
+};
+el('togglePhotoBtn').onclick = () => {
+  state.photoHidden = !state.photoHidden;
+  persistState();
+  renderPins();
+};
+el('resetPresetBtn').onclick = () => {
+  state.colors.forEach(c => { c.locked = false; });
+  el('colorCount').value = '5';
+  state.harmony = 'auto';
+  state.cvd = 'none';
+  state.photoHidden = false;
+  loadPreset('kyoto', true, true);
+};
+
+// Direct click/drag on canvas updates the active swatch
+el('dropZone').addEventListener('pointerdown', e => {
+  if (e.target.closest('.pin')) return;
+  if (!sampleBuffer) return;
+  pushUndo();
+  const idx = ColorLab.clamp(state.activeIdx, 0, state.colors.length - 1);
+  updatePinFromClient(e.clientX, e.clientY, idx);
+  persistState();
+});
+
+// Drag & Drop image files onto dropZone
+const dropZone = el('dropZone');
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) loadImageFile(file);
+});
+
+// Paste image anywhere
+document.addEventListener('paste', e => {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      const file = item.getAsFile();
+      if (file) { loadImageFile(file); e.preventDefault(); return; }
+    }
+  }
+});
+
+// Saved JSON backup & restore
+el('backupExportBtn').onclick = () => {
+  const payload = {
+    app: 'palette-extract',
+    version: RELEASE,
+    exportedAt: new Date().toISOString(),
+    active: state.colors,
+    saved: savedPalettes
+  };
+  downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'palette-studio-backup.json');
+};
+el('backupImportBtn').onclick = () => el('backupInput').click();
+el('backupInput').onchange = async e => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const list = Array.isArray(parsed) ? parsed : parsed?.saved;
+    const restored = sanitizeSaved(list);
+    if (!restored.length && !Array.isArray(list)) throw Error('invalid');
+    savedPalettes = restored;
+    writeJson(SAVED_KEY, savedPalettes);
+    const active = sanitizeColors(parsed?.active);
+    if (active) {
+      pushUndo();
+      state.colors = active;
+      const [fg, bg] = pickBestPairIndices(active);
+      state.fgIdx = fg;
+      state.bgIdx = bg;
+      persistState();
+    }
+    renderAll();
+    showToast(t('importedToast'));
+  } catch {
+    showToast(t('importFailed'));
+  }
+};
+
+// Keyboard shortcuts: Space (generate), Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z (redo)
+document.addEventListener('keydown', e => {
+  if (helpDialog.open || exportDialog.open) return;
+  const tag = e.target?.tagName;
+  const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) {
+    e.preventDefault();
+    if (e.shiftKey) el('redoBtn').click();
+    else el('undoBtn').click();
+    return;
+  }
+  if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey && !inField && tag !== 'BUTTON' && tag !== 'A') {
+    e.preventDefault();
+    regeneratePalette();
+  }
+});
+
+// Boot
+function init() {
+  savedPalettes = sanitizeSaved(readJson(SAVED_KEY, []));
+  const stored = readJson(STATE_KEY, null);
+  if (stored && typeof stored === 'object') {
+    if (['auto', 'analogous', 'complementary', 'split', 'triadic', 'mono'].includes(stored.harmony)) state.harmony = stored.harmony;
+    if (['hex', 'rgb', 'hsl', 'oklch'].includes(stored.format)) state.format = stored.format;
+    if (['none', 'protanopia', 'deuteranopia', 'tritanopia', 'grayscale'].includes(stored.cvd)) state.cvd = stored.cvd;
+    if (typeof stored.presetId === 'string' && ColorLab.PRESET_SCENES.some(p => p.id === stored.presetId)) state.presetId = stored.presetId;
+    state.photoHidden = Boolean(stored.photoHidden);
+  }
+  const hashColors = parseHashPalette();
+  const storedColors = sanitizeColors(stored?.colors);
+
+  translate();
+  loadPreset(state.presetId, false, false);
+
+  if (hashColors) {
+    state.colors = hashColors;
+    const [fg, bg] = pickBestPairIndices(hashColors);
+    state.fgIdx = fg;
+    state.bgIdx = bg;
+    renderAll();
+  } else if (storedColors) {
+    state.colors = storedColors;
+    state.fgIdx = Number.isInteger(stored?.fgIdx) ? stored.fgIdx : 0;
+    state.bgIdx = Number.isInteger(stored?.bgIdx) ? stored.bgIdx : storedColors.length - 1;
+    renderAll();
+  } else {
+    el('colorCount').value = '5';
+    extractPaletteFromBuffer(false);
+  }
+}
+
+init();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'palette-extract-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
