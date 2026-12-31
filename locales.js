@@ -111,7 +111,8 @@ const messages = {
     "colorPrefix": "Color",
     "allLocked": "All colors are locked. Unlock one to regenerate.",
     "reset": "Reset",
-    "removePhoto": "Hide photo"
+    "removePhoto": "Hide photo",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -223,7 +224,8 @@ const messages = {
     "colorPrefix": "色票",
     "allLocked": "目前所有色票都已鎖定，請先解除其中一個再重新生成。",
     "reset": "重設範例",
-    "removePhoto": "收合圖片"
+    "removePhoto": "收合圖片",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -335,7 +337,8 @@ const messages = {
     "colorPrefix": "色卡",
     "allLocked": "全部色卡已锁定，请先解锁一个。",
     "reset": "重置",
-    "removePhoto": "隐藏图片"
+    "removePhoto": "隐藏图片",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -447,7 +450,8 @@ const messages = {
     "colorPrefix": "色",
     "allLocked": "すべてロックされています。",
     "reset": "リセット",
-    "removePhoto": "画像を隠す"
+    "removePhoto": "画像を隠す",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -559,7 +563,8 @@ const messages = {
     "colorPrefix": "색상",
     "allLocked": "모든 색상이 잠겨 있습니다.",
     "reset": "초기화",
-    "removePhoto": "사진 숨기기"
+    "removePhoto": "사진 숨기기",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -671,7 +676,8 @@ const messages = {
     "colorPrefix": "Color",
     "allLocked": "Todos los colores están bloqueados.",
     "reset": "Restablecer",
-    "removePhoto": "Ocultar foto"
+    "removePhoto": "Ocultar foto",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -783,7 +789,8 @@ const messages = {
     "colorPrefix": "Cor",
     "allLocked": "Todas as cores estão bloqueadas.",
     "reset": "Redefinir",
-    "removePhoto": "Ocultar foto"
+    "removePhoto": "Ocultar foto",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -895,7 +902,8 @@ const messages = {
     "colorPrefix": "Couleur",
     "allLocked": "Toutes les couleurs sont verrouillées.",
     "reset": "Réinitialiser",
-    "removePhoto": "Masquer"
+    "removePhoto": "Masquer",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -1007,7 +1015,8 @@ const messages = {
     "colorPrefix": "Farbe",
     "allLocked": "Alle Farben sind gesperrt.",
     "reset": "Zurücksetzen",
-    "removePhoto": "Bild ausblenden"
+    "removePhoto": "Bild ausblenden",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1119,7 +1128,8 @@ const messages = {
     "colorPrefix": "Colore",
     "allLocked": "Tutti i colori sono bloccati.",
     "reset": "Ripristina",
-    "removePhoto": "Nascondi"
+    "removePhoto": "Nascondi",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1231,7 +1241,8 @@ const messages = {
     "colorPrefix": "Цвет",
     "allLocked": "Все цвета закреплены.",
     "reset": "Сброс",
-    "removePhoto": "Скрыть"
+    "removePhoto": "Скрыть",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1343,7 +1354,8 @@ const messages = {
     "colorPrefix": "Renk",
     "allLocked": "Tüm renkler kilitli.",
     "reset": "Sıfırla",
-    "removePhoto": "Gizle"
+    "removePhoto": "Gizle",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1455,7 +1467,8 @@ const messages = {
     "colorPrefix": "لون",
     "allLocked": "جميع الألوان مقفلة.",
     "reset": "إعادة تعيين",
-    "removePhoto": "إخفاء"
+    "removePhoto": "إخفاء",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1567,7 +1580,8 @@ const messages = {
     "colorPrefix": "रंग",
     "allLocked": "सभी रंग लॉक हैं।",
     "reset": "रीसेट",
-    "removePhoto": "छुपाएँ"
+    "removePhoto": "छुपाएँ",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1679,7 +1693,8 @@ const messages = {
     "colorPrefix": "রঙ",
     "allLocked": "সব রঙ লক করা।",
     "reset": "রিসেট",
-    "removePhoto": "লুকান"
+    "removePhoto": "লুকান",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1791,7 +1806,8 @@ const messages = {
     "colorPrefix": "Warna",
     "allLocked": "Semua warna terkunci.",
     "reset": "Reset",
-    "removePhoto": "Sembunyikan"
+    "removePhoto": "Sembunyikan",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1903,7 +1919,8 @@ const messages = {
     "colorPrefix": "Màu",
     "allLocked": "Tất cả màu đã bị khóa.",
     "reset": "Đặt lại",
-    "removePhoto": "Ẩn ảnh"
+    "removePhoto": "Ẩn ảnh",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -2015,7 +2032,8 @@ const messages = {
     "colorPrefix": "สี",
     "allLocked": "สีทั้งหมดถูกล็อกอยู่",
     "reset": "รีเซ็ต",
-    "removePhoto": "ซ่อนรูป"
+    "removePhoto": "ซ่อนรูป",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
@@ -2026,7 +2044,8 @@ const COLOR_FAMILY_NAMES = {
     sand: 'Sand', espresso: 'Espresso', amber: 'Amber', cream: 'Cream', olive: 'Olive', ochre: 'Ochre',
     mint: 'Mint', pine: 'Pine', sage: 'Sage', frost: 'Frost', teal: 'Teal', lagoon: 'Lagoon',
     sky: 'Sky', navy: 'Navy', cobalt: 'Cobalt', lavender: 'Lavender', plum: 'Plum', indigo: 'Indigo',
-    petal: 'Petal', wine: 'Wine', mauve: 'Mauve', neutral: 'Neutral'
+    petal: 'Petal', wine: 'Wine', mauve: 'Mauve', neutral: 'Neutral',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     ivory: '象牙白', charcoal: '炭墨黑', mist: '霧灰', stone: '石灰', slate: '岩灰',
@@ -2034,7 +2053,8 @@ const COLOR_FAMILY_NAMES = {
     sand: '暖沙', espresso: '濃咖', amber: '琥珀', cream: '奶油', olive: '橄欖', ochre: '赭黃',
     mint: '薄荷', pine: '深松', sage: '鼠尾草', frost: '霜青', teal: '墨綠藍', lagoon: '潟湖藍',
     sky: '霧藍', navy: '靛海', cobalt: '鈷藍', lavender: '薰衣草', plum: '梅紫', indigo: '靛藍',
-    petal: '花瓣粉', wine: '莓酒紅', mauve: '藕紫', neutral: '中性色'
+    petal: '花瓣粉', wine: '莓酒紅', mauve: '藕紫', neutral: '中性色',
+    shareApp: "分享這個 App"
   },
   'zh-CN': {
     ivory: '象牙白', charcoal: '炭墨黑', mist: '雾灰', stone: '石灰', slate: '岩灰',
@@ -2042,7 +2062,8 @@ const COLOR_FAMILY_NAMES = {
     sand: '暖沙', espresso: '浓咖', amber: '琥珀', cream: '奶油', olive: '橄榄', ochre: '赭黄',
     mint: '薄荷', pine: '深松', sage: '鼠尾草', frost: '霜青', teal: '墨绿蓝', lagoon: '泻湖蓝',
     sky: '雾蓝', navy: '靛海', cobalt: '钴蓝', lavender: '薰衣草', plum: '梅紫', indigo: '靛蓝',
-    petal: '花瓣粉', wine: '莓酒红', mauve: '藕紫', neutral: '中性色'
+    petal: '花瓣粉', wine: '莓酒红', mauve: '藕紫', neutral: '中性色',
+    shareApp: "分享这个 App"
   }
 };
 
